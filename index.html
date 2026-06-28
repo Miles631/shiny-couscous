@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code 系统学习大纲 — 从零基础到精通</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   PIXEL-TECH DESIGN SYSTEM + SCROLL-DRIVEN CARD STACK ANIMATIONS
+   ============================================================ */
+:root {
+  --clr-bg: #f8f6f0; --clr-bg-surface: #ffffff; --clr-bg-code: #f0efe8;
+  --clr-text: #2a2a35; --clr-text-dim: #8a8a8a;
+  --clr-heading: #1a1a8a; --clr-accent: #c03060; --clr-accent2: #0077aa;
+  --clr-warn: #b85e00; --clr-danger: #cc2244;
+  --clr-border: #2a2a5a; --clr-border-dim: #d5d5dd;
+  --clr-link: #0055aa; --clr-link-hover: #c03060;
+  --clr-table-hdr: #e8e8f0; --clr-table-even: #f5f5f8; --clr-table-odd: #ffffff;
+  --font-pixel: 'Press Start 2P', monospace; --font-mono: 'VT323', 'Courier New', monospace;
+  --fs-hero: clamp(16px, 3.5vw, 28px); --fs-h1: clamp(12px, 2.5vw, 20px);
+  --fs-h2: clamp(11px, 2vw, 16px); --fs-h3: clamp(10px, 1.6vw, 13px);
+  --fs-body: clamp(18px, 2.5vw, 22px); --fs-code: clamp(16px, 2.2vw, 20px);
+  --fs-small: clamp(15px, 2vw, 18px);
+  --sp-xs: 4px; --sp-sm: 8px; --sp-md: 16px; --sp-lg: 24px; --sp-xl: 32px; --sp-2xl: 48px;
+  --border-pixel: 3px solid var(--clr-border); --border-pixel-thin: 2px solid var(--clr-border);
+  --border-pixel-dim: 2px solid var(--clr-border-dim); --shadow-pixel: 4px 4px 0 rgba(0,0,0,.12);
+  --content-max-width: 960px; --nav-height: 56px;
+}
+*, *::before, *::after { -webkit-font-smoothing: none; -moz-osx-font-smoothing: grayscale; box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--nav-height); }
+body { margin: 0; padding: 0; background: var(--clr-bg); color: var(--clr-text); font-family: var(--font-mono); font-size: var(--fs-body); line-height: 1.6; overflow-x: hidden; }
+
+/* OVERLAYS */
+.scanlines { position: fixed; inset: 0; pointer-events: none; z-index: 10000; background: repeating-linear-gradient(to bottom, transparent 0px, transparent 3px, rgba(0,0,0,.015) 3px, rgba(0,0,0,.015) 4px); }
+.vignette { position: fixed; inset: 0; pointer-events: none; z-index: 9999; background: radial-gradient(ellipse at center, transparent 65%, rgba(0,0,0,.04) 100%); }
+.pixel-grid { position: fixed; inset: 0; pointer-events: none; z-index: 9998; opacity: .02; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 7px, #999 7px, #999 8px), repeating-linear-gradient(to right, transparent 0, transparent 7px, #999 7px, #999 8px); }
+
+/* TYPOGRAPHY */
+h1, h2, h3 { font-family: var(--font-pixel); color: var(--clr-heading); text-shadow: 0 0 8px var(--clr-heading); line-height: 1.4; }
+h1 { font-size: var(--fs-h1); border-bottom: 4px solid var(--clr-border); padding-bottom: var(--sp-sm); margin: var(--sp-2xl) 0 var(--sp-lg); }
+h2 { font-size: var(--fs-h2); margin: var(--sp-xl) 0 var(--sp-md); padding-left: var(--sp-md); border-left: 4px solid var(--clr-accent); }
+h3 { font-size: var(--fs-h3); color: var(--clr-accent2); margin: var(--sp-lg) 0 var(--sp-sm); }
+a { color: var(--clr-link); text-decoration: none; transition: color .15s steps(2); }
+a:hover { color: var(--clr-link-hover); text-shadow: 0 0 6px var(--clr-link-hover); }
+p { margin: 0 0 var(--sp-md); }
+code { font-family: var(--font-mono); font-size: var(--fs-code); background: var(--clr-bg-code); color: var(--clr-accent2); padding: 2px 8px; border: 1px solid var(--clr-border-dim); }
+strong { color: var(--clr-warn); font-weight: normal; }
+main { max-width: var(--content-max-width); margin: 0 auto; padding: 0 var(--sp-lg); }
+
+/* ============================================================
+   SCROLL REVEAL BASE STYLES
+   ============================================================ */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-left { opacity: 0; transform: translateX(-30px); transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+.reveal-left.visible { opacity: 1; transform: translateX(0); }
+.reveal-right { opacity: 0; transform: translateX(30px); transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+.reveal-right.visible { opacity: 1; transform: translateX(0); }
+.reveal-scale { opacity: 0; transform: scale(0.9); transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+.reveal-scale.visible { opacity: 1; transform: scale(1); }
+
+/* ============================================================
+   PARALLAX DECORATION
+   ============================================================ */
+.parallax-decor {
+  position: fixed; pointer-events: none; z-index: 0; opacity: 0.06;
+  font-family: var(--font-pixel); font-size: 120px; color: var(--clr-heading);
+  will-change: transform;
+}
+.parallax-decor.d1 { top: 20%; left: -5%; }
+.parallax-decor.d2 { top: 70%; right: -5%; font-size: 80px; color: var(--clr-accent); }
+.parallax-decor.d3 { top: 130%; left: 10%; font-size: 60px; color: var(--clr-accent2); }
+.parallax-decor.d4 { top: 180%; right: 5%; font-size: 100px; }
+.parallax-decor.d5 { top: 240%; left: -3%; font-size: 70px; color: var(--clr-accent); }
+
+/* ============================================================
+   PIXEL ROBOTS — bottom-layer cartoon decorations
+   ============================================================ */
+.pixel-bot {
+  position: fixed; pointer-events: none; z-index: 0;
+  will-change: transform; opacity: .85;
+}
+.pixel-bot * { position: absolute; }
+/* Bot sizes */
+.pixel-bot.bot-a { width: 52px; height: 64px; }
+.pixel-bot.bot-b { width: 56px; height: 52px; }
+.pixel-bot.bot-c { width: 44px; height: 60px; }
+.pixel-bot.bot-d { width: 60px; height: 56px; }
+.pixel-bot.bot-e { width: 48px; height: 68px; }
+
+/* ── BOT A: Antenna bot (blue) ── */
+.bot-a .ba-head { width: 28px; height: 22px; background: #8899bb; left: 12px; top: 10px; border: 2px solid #556688; }
+.bot-a .ba-eye-l, .bot-a .ba-eye-r { width: 7px; height: 7px; background: #fff; top: 15px; border: 2px solid #334466; }
+.bot-a .ba-eye-l { left: 17px; } .bot-a .ba-eye-r { left: 28px; }
+.bot-a .ba-eye-l::after, .bot-a .ba-eye-r::after { content: ''; position: absolute; width: 3px; height: 3px; background: #223355; left: 2px; top: 1px; }
+.bot-a .ba-antenna { width: 2px; height: 10px; background: #556688; left: 25px; top: 2px; }
+.bot-a .ba-antenna::after { content: ''; position: absolute; width: 6px; height: 6px; background: #ff6666; border-radius: 50%; left: -2px; top: -3px; }
+.bot-a .ba-body { width: 32px; height: 22px; background: #7788aa; left: 10px; top: 34px; border: 2px solid #556688; }
+.bot-a .ba-arm-l, .bot-a .ba-arm-r { width: 6px; height: 16px; background: #8899bb; top: 36px; border: 2px solid #556688; }
+.bot-a .ba-arm-l { left: 4px; } .bot-a .ba-arm-r { left: 42px; }
+.bot-a .ba-leg-l, .bot-a .ba-leg-r { width: 7px; height: 11px; background: #667799; top: 56px; border: 2px solid #445577; }
+.bot-a .ba-leg-l { left: 15px; } .bot-a .ba-leg-r { left: 28px; }
+
+/* ── BOT B: Round wheel-bot (orange) ── */
+.bot-b .bb-head { width: 24px; height: 20px; background: #dd9955; left: 16px; top: 2px; border: 2px solid #aa6633; border-radius: 50%; }
+.bot-b .bb-eye-l, .bot-b .bb-eye-r { width: 6px; height: 6px; background: #fff; border-radius: 50%; top: 7px; border: 2px solid #774422; }
+.bot-b .bb-eye-l { left: 20px; } .bot-b .bb-eye-r { left: 30px; }
+.bot-b .bb-eye-l::after, .bot-b .bb-eye-r::after { content: ''; position: absolute; width: 3px; height: 3px; background: #442211; border-radius: 50%; left: 1.5px; top: 1px; }
+.bot-b .bb-antenna-l, .bot-b .bb-antenna-r { width: 2px; height: 8px; background: #cc7744; top: 3px; }
+.bot-b .bb-antenna-l { left: 22px; transform: rotate(-20deg); }
+.bot-b .bb-antenna-r { left: 30px; transform: rotate(20deg); }
+.bot-b .bb-antenna-l::after, .bot-b .bb-antenna-r::after { content: ''; position: absolute; width: 5px; height: 5px; background: #ffaa55; border-radius: 50%; left: -1.5px; top: -3px; }
+.bot-b .bb-body { width: 30px; height: 18px; background: #eeaa66; left: 13px; top: 24px; border: 2px solid #aa6633; }
+.bot-b .bb-wheel { width: 36px; height: 10px; background: #996644; left: 10px; top: 42px; border: 2px solid #774422; border-radius: 4px; }
+.bot-b .bb-wheel::after { content: ''; position: absolute; width: 24px; height: 4px; background: #bb8855; left: 6px; top: 3px; }
+
+/* ── BOT C: Tall lanky bot (green) ── */
+.bot-c .bc-head { width: 22px; height: 18px; background: #88aa77; left: 11px; top: 2px; border: 2px solid #557744; }
+.bot-c .bc-eye { width: 12px; height: 4px; background: #ffdd44; left: 16px; top: 7px; border: 2px solid #997700; }
+.bot-c .bc-eye::after { content: ''; position: absolute; width: 4px; height: 4px; background: #334422; border-radius: 50%; left: 4px; top: 0; }
+.bot-c .bc-neck { width: 4px; height: 6px; background: #667755; left: 20px; top: 20px; }
+.bot-c .bc-body { width: 24px; height: 20px; background: #99bb88; left: 10px; top: 26px; border: 2px solid #557744; }
+.bot-c .bc-leg-l, .bot-c .bc-leg-r { width: 5px; height: 14px; background: #779966; top: 46px; border: 2px solid #446633; }
+.bot-c .bc-leg-l { left: 15px; } .bot-c .bc-leg-r { left: 24px; }
+
+/* ── BOT D: Wide monitor bot (purple) ── */
+.bot-d .bd-screen { width: 32px; height: 20px; background: #9988bb; left: 14px; top: 6px; border: 2px solid #665588; }
+.bot-d .bd-screen-inner { width: 22px; height: 12px; background: #ccddff; left: 19px; top: 10px; border: 2px solid #8899aa; }
+.bot-d .bd-screen-inner::after { content: '>_'; position: absolute; font-family: var(--font-pixel); font-size: 5px; color: #334466; left: 3px; top: 1px; }
+.bot-d .bd-stand { width: 4px; height: 8px; background: #7766aa; left: 28px; top: 26px; }
+.bot-d .bd-base { width: 28px; height: 6px; background: #8877bb; left: 16px; top: 34px; border: 2px solid #665588; }
+.bot-d .bd-arm-l, .bot-d .bd-arm-r { width: 4px; height: 14px; background: #9988bb; top: 14px; border: 2px solid #665588; }
+.bot-d .bd-arm-l { left: 10px; } .bot-d .bd-arm-r { left: 46px; }
+
+/* ── BOT E: Cat-eared bot (pink) ── */
+.bot-e .be-ear-l, .bot-e .be-ear-r { width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 10px solid #dd8899; top: 0; }
+.bot-e .be-ear-l { left: 8px; } .bot-e .be-ear-r { left: 28px; }
+.bot-e .be-head { width: 24px; height: 18px; background: #eeaabb; left: 12px; top: 8px; border: 2px solid #bb7788; border-radius: 30%; }
+.bot-e .be-eye-l, .bot-e .be-eye-r { width: 6px; height: 7px; background: #fff; border-radius: 50%; top: 12px; border: 2px solid #885566; }
+.bot-e .be-eye-l { left: 16px; } .bot-e .be-eye-r { left: 26px; }
+.bot-e .be-eye-l::after, .bot-e .be-eye-r::after { content: ''; position: absolute; width: 3px; height: 4px; background: #553344; border-radius: 50%; left: 1.5px; top: 1px; }
+.bot-e .be-body { width: 26px; height: 20px; background: #eeaabb; left: 11px; top: 28px; border: 2px solid #bb7788; }
+.bot-e .be-leg-l, .bot-e .be-leg-r { width: 6px; height: 13px; background: #dd99aa; top: 49px; border: 2px solid #bb7788; }
+.bot-e .be-leg-l { left: 14px; } .bot-e .be-leg-r { left: 26px; }
+.bot-e .be-tail { width: 3px; height: 9px; background: #eeaabb; left: 40px; top: 36px; border: 2px solid #bb7788; border-radius: 0 50% 50% 0; }
+
+/* Bot idle animation */
+@keyframes bot-idle {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+@keyframes bot-idle2 {
+  0%,100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-4px) rotate(1deg); }
+}
+
+/* ============================================================
+   CARD STACK SCROLL SECTION — Pure JS Control
+   ============================================================ */
+.card-stack-section {
+  position: relative;
+  margin: var(--sp-3xl) 0;
+}
+
+.card-stack-container {
+  position: relative;
+  height: 750vh; /* 11 cards, ~68vh scroll-range each */
+}
+
+.card-stack-item {
+  position: sticky;
+  top: calc(var(--nav-height) + 8px);
+  height: 65vh;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  padding: var(--sp-sm);
+  will-change: transform, filter;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* z-index: later cards on top of earlier ones */
+.card-stack-item:nth-child(1) { z-index: 1; }
+.card-stack-item:nth-child(2) { z-index: 2; }
+.card-stack-item:nth-child(3) { z-index: 3; }
+.card-stack-item:nth-child(4) { z-index: 4; }
+.card-stack-item:nth-child(5) { z-index: 5; }
+.card-stack-item:nth-child(6) { z-index: 6; }
+.card-stack-item:nth-child(7) { z-index: 7; }
+.card-stack-item:nth-child(8) { z-index: 8; }
+.card-stack-item:nth-child(9) { z-index: 9; }
+.card-stack-item:nth-child(10) { z-index: 10; }
+.card-stack-item:nth-child(11) { z-index: 11; }
+
+/* Only one card is "active" at a time — JS sets .active/.above/.below classes */
+.card-stack-item.active {
+  transform: translateY(0) scale(1);
+  filter: brightness(1);
+  z-index: 99 !important; /* active card always on top */
+}
+
+/* Exited card: shrink, slide up — still visible above */
+.card-stack-item.exited {
+  transform: translateY(-30px) scale(0.78);
+  filter: brightness(0.3);
+  pointer-events: none;
+}
+
+/* Future card: hidden below */
+.card-stack-item.pending {
+  transform: translateY(30px) scale(0.9);
+  filter: brightness(0.45);
+  pointer-events: none;
+}
+
+/* Card content styling — THREE COLUMN LAYOUT */
+.stack-card-inner {
+  width: 100%; max-width: 1100px;
+  display: grid;
+  grid-template-columns: 1fr 1.5fr 1fr;
+  gap: var(--sp-md);
+  background: var(--clr-bg-surface); border: var(--border-pixel);
+  box-shadow: inset -2px -2px 0 rgba(0,0,0,.06), inset 2px 2px 0 rgba(0,0,0,.02), var(--shadow-pixel), 0 0 20px rgba(26,26,138,.04);
+  padding: var(--sp-lg); position: relative;
+  transition: box-shadow 0.3s steps(3);
+  min-height: 100%;
+  align-content: center;
+}
+.stack-card-inner:hover { box-shadow: inset -2px -2px 0 rgba(0,0,0,.06), inset 2px 2px 0 rgba(0,0,0,.02), var(--shadow-pixel), 0 0 30px rgba(192,48,96,.15); }
+
+/* Three columns */
+.stack-col { display: flex; flex-direction: column; }
+.stack-col.col-left { align-items: flex-start; justify-content: center; }
+.stack-col.col-mid { justify-content: center; }
+.stack-col.col-right { justify-content: center; }
+
+.stack-card-badge {
+  display: inline-block; font-family: var(--font-pixel); font-size: 8px; padding: var(--sp-xs) var(--sp-md);
+  border: 2px solid var(--clr-accent); color: var(--clr-accent);
+  margin-bottom: var(--sp-md);
+}
+.stack-card-icon {
+  font-family: var(--font-pixel); font-size: 36px; margin-bottom: var(--sp-sm);
+}
+.stack-card-num {
+  font-family: var(--font-pixel); font-size: 10px; color: var(--clr-text-dim); margin-bottom: var(--sp-sm);
+}
+.stack-card-title {
+  font-family: var(--font-pixel); font-size: var(--fs-h2); color: var(--clr-heading);
+  margin-bottom: var(--sp-sm); line-height: 1.5;
+}
+.stack-card-subtitle {
+  font-size: var(--fs-small); color: var(--clr-text-dim); margin-bottom: var(--sp-md);
+}
+.stack-card-desc {
+  font-size: var(--fs-small); color: var(--clr-text); line-height: 1.8;
+}
+.stack-card-desc strong { display: block; margin-bottom: var(--sp-xs); }
+.stack-card-list {
+  list-style: none; padding: 0; margin: 0;
+}
+.stack-card-list li {
+  padding: var(--sp-sm) 0 var(--sp-sm) 28px; position: relative; font-size: var(--fs-small);
+  line-height: 1.6; border-bottom: 1px solid var(--clr-border-dim);
+}
+.stack-card-list li:last-child { border-bottom: none; }
+.stack-card-list li::before {
+  content: '▸'; position: absolute; left: 0; top: var(--sp-sm); color: var(--clr-accent); font-family: var(--font-pixel); font-size: 10px;
+}
+.stack-card-stat {
+  display: flex; gap: var(--sp-xs); align-items: baseline; margin-bottom: var(--sp-sm);
+}
+.stack-card-stat .stat-num {
+  font-family: var(--font-pixel); font-size: 24px; color: var(--clr-heading);
+}
+.stack-card-stat .stat-label {
+  font-size: var(--fs-small); color: var(--clr-text-dim);
+}
+
+/* Card color themes */
+.stack-card-inner.theme-beginner { border-color: var(--clr-accent2); }
+.stack-card-inner.theme-beginner .stack-card-badge { border-color: var(--clr-accent2); color: var(--clr-accent2); }
+.stack-card-inner.theme-beginner .stack-card-icon { color: var(--clr-accent2); }
+.stack-card-inner.theme-intermediate { border-color: var(--clr-warn); }
+.stack-card-inner.theme-intermediate .stack-card-badge { border-color: var(--clr-warn); color: var(--clr-warn); }
+.stack-card-inner.theme-intermediate .stack-card-icon { color: var(--clr-warn); }
+.stack-card-inner.theme-advanced { border-color: var(--clr-accent); }
+.stack-card-inner.theme-advanced .stack-card-badge { border-color: var(--clr-accent); color: var(--clr-accent); }
+.stack-card-inner.theme-advanced .stack-card-icon { color: var(--clr-accent); }
+
+/* Responsive: single column on mobile */
+@media (max-width: 768px) {
+  .stack-card-inner { grid-template-columns: 1fr; gap: var(--sp-md); min-height: auto; padding: var(--sp-md); }
+  .stack-card-stat .stat-num { font-size: 18px; }
+}
+
+/* ============================================================
+   STICKY SHOWCASE — ALTERNATING SECTIONS WITH PARALLAX
+   ============================================================ */
+.showcase-row {
+  display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-xl); align-items: center;
+  min-height: 80vh; padding: var(--sp-3xl) 0;
+}
+.showcase-row.reverse { direction: rtl; }
+.showcase-row.reverse .showcase-text { direction: ltr; }
+.showcase-text { direction: ltr; }
+.showcase-visual {
+  display: flex; align-items: center; justify-content: center;
+  position: relative; min-height: 300px;
+}
+.showcase-visual-inner {
+  width: 120px; height: 120px; border: var(--border-pixel);
+  background: var(--clr-bg-surface); box-shadow: 0 0 20px rgba(0,255,136,.1);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-pixel); font-size: 40px;
+  transition: box-shadow 0.3s steps(3);
+}
+.showcase-number {
+  font-family: var(--font-pixel); font-size: 180px; color: transparent;
+  -webkit-text-stroke: 2px var(--clr-border-dim); opacity: .15;
+  position: absolute; z-index: -1; user-select: none;
+}
+
+/* ============================================================
+   HERO ENHANCED
+   ============================================================ */
+#hero { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; position: relative; border-bottom: var(--border-pixel); background: radial-gradient(ellipse at center, rgba(26,26,138,.03) 0%, transparent 70%); overflow: hidden; }
+.hero-particles { position: absolute; inset: 0; pointer-events: none; }
+.hero-content { position: relative; z-index: 1; }
+.hero-title { font-family: var(--font-pixel); font-size: var(--fs-hero); color: var(--clr-heading); text-shadow: 0 0 8px rgba(26,26,138,.2), 2px 2px 0 rgba(0,0,0,.08); line-height: 1.6; margin: 0; border: none; padding: 0; animation: flicker 4s infinite; }
+@keyframes flicker { 0%,100%{opacity:1} 92%{opacity:1} 93%{opacity:.8} 94%{opacity:.9} 95%{opacity:1} 96%{opacity:1} }
+.hero-subtitle { font-family: var(--font-mono); font-size: var(--fs-h2); color: var(--clr-accent); margin: var(--sp-lg) 0; }
+.hero-meta { font-family: var(--font-pixel); font-size: 9px; color: var(--clr-text-dim); margin-bottom: var(--sp-xl); }
+.hero-tags { display: flex; gap: var(--sp-sm); justify-content: center; flex-wrap: wrap; margin: var(--sp-md) 0; }
+.hero-tags span { font-family: var(--font-pixel); font-size: 8px; padding: 4px 10px; border: 2px solid var(--clr-accent2); color: var(--clr-accent2); transition: all 0.2s; }
+.hero-tags span:hover { background: rgba(0,255,255,.1); box-shadow: 0 0 12px rgba(0,255,255,.15); }
+.hero-scroll { position: absolute; bottom: var(--sp-2xl); font-family: var(--font-pixel); font-size: 10px; color: var(--clr-text-dim); animation: bounce 1.5s infinite; }
+.hero-float-blocks { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.hero-float-block {
+  position: absolute; border: 2px solid var(--clr-border-dim); opacity: 0.12;
+  animation: float-block linear infinite; will-change: transform;
+}
+@keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+@keyframes float-block {
+  0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+  10% { opacity: 0.06; }
+  90% { opacity: 0.06; }
+  100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+#sticky-nav { position: sticky; top: 0; z-index: 9000; background: rgba(255,255,255,.95); border-bottom: var(--border-pixel-thin); backdrop-filter: blur(4px); height: var(--nav-height); display: flex; align-items: center; justify-content: center; }
+#sticky-nav ul { display: flex; list-style: none; gap: var(--sp-lg); margin: 0; padding: 0; flex-wrap: wrap; justify-content: center; }
+#sticky-nav a { font-family: var(--font-pixel); font-size: 10px; color: var(--clr-text); text-decoration: none; padding: var(--sp-xs) var(--sp-sm); border: 2px solid transparent; transition: all .15s steps(2); letter-spacing: 1px; }
+#sticky-nav a:hover, #sticky-nav a.active { color: var(--clr-accent); border-color: var(--clr-accent); text-shadow: 0 0 8px var(--clr-accent); }
+.nav-progress { position: absolute; bottom: 0; left: 0; height: 3px; background: linear-gradient(90deg, var(--clr-accent2), var(--clr-accent), var(--clr-heading)); box-shadow: 0 0 8px var(--clr-accent); transition: width .1s steps(10); }
+.section-divider { text-align: center; padding: var(--sp-2xl) 0; font-family: var(--font-pixel); font-size: 10px; color: var(--clr-text-dim); letter-spacing: 4px; }
+.section-divider::before, .section-divider::after { content: ' ◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆◆ '; display: block; font-size: 8px; margin: var(--sp-sm) 0; color: var(--clr-border-dim); }
+
+/* ============================================================
+   COMPONENTS
+   ============================================================ */
+.pixel-card { background: var(--clr-bg-surface); border: var(--border-pixel); box-shadow: inset -2px -2px 0 rgba(0,0,0,.5), inset 2px 2px 0 rgba(255,255,255,.03), var(--shadow-pixel); padding: var(--sp-lg); margin-bottom: var(--sp-lg); transition: box-shadow .15s steps(2); }
+.pixel-card:hover { box-shadow: inset -2px -2px 0 rgba(0,0,0,.5), inset 2px 2px 0 rgba(255,255,255,.03), var(--shadow-pixel), 0 0 14px var(--clr-accent); }
+.feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--sp-md); margin: var(--sp-lg) 0; }
+.feature-item { padding: var(--sp-md); border: 2px solid var(--clr-border-dim); background: var(--clr-bg-surface); transition: all .15s steps(2); cursor: default; }
+.feature-item:hover { border-color: var(--clr-accent); transform: translateY(-2px); }
+.feature-item strong { display: block; font-family: var(--font-pixel); font-size: 10px; color: var(--clr-accent2); margin-bottom: var(--sp-xs); }
+.feature-item span { font-size: var(--fs-small); color: var(--clr-text); }
+.code-block { background: var(--clr-bg-code); border: var(--border-pixel-thin); padding: 0; margin: var(--sp-md) 0; position: relative; box-shadow: inset 0 0 20px rgba(0,0,0,.02); }
+.code-block::before { content: '▌ TERMINAL'; display: block; font-family: var(--font-pixel); font-size: 9px; color: var(--clr-accent); background: rgba(192,48,96,.06); border-bottom: 2px solid var(--clr-border-dim); padding: var(--sp-xs) var(--sp-md); letter-spacing: 2px; }
+.code-block pre { margin: 0; padding: var(--sp-md); font-family: var(--font-mono); font-size: var(--fs-code); color: var(--clr-accent2); line-height: 1.4; overflow-x: auto; white-space: pre; }
+.pixel-table { width: 100%; border-collapse: collapse; font-size: var(--fs-small); margin: var(--sp-md) 0; }
+.pixel-table th { background: var(--clr-table-hdr); color: var(--clr-heading); font-family: var(--font-pixel); font-size: 10px; padding: var(--sp-sm) var(--sp-md); border: 2px solid var(--clr-border); text-align: left; letter-spacing: 1px; }
+.pixel-table td { padding: var(--sp-sm) var(--sp-md); border: 2px solid var(--clr-border-dim); vertical-align: top; }
+.pixel-table tr:nth-child(even) td { background: var(--clr-table-even); }
+.pixel-table tr:nth-child(odd) td { background: var(--clr-table-odd); }
+.task-card { display: flex; align-items: flex-start; gap: var(--sp-md); padding: var(--sp-md); margin: var(--sp-sm) 0; background: var(--clr-bg-surface); border: 2px solid var(--clr-border-dim); border-left: 4px solid var(--clr-accent); transition: all .15s steps(2); }
+.task-card:hover { border-color: var(--clr-accent); transform: translateX(2px); }
+.task-num { font-family: var(--font-pixel); font-size: 12px; color: var(--clr-accent); min-width: 70px; flex-shrink: 0; text-shadow: 0 0 4px var(--clr-accent); }
+.task-content { flex: 1; }
+.task-time { font-family: var(--font-pixel); font-size: 8px; color: var(--clr-text-dim); flex-shrink: 0; text-align: right; }
+.roadmap { display: grid; grid-template-columns: repeat(8, 1fr); gap: var(--sp-xs); margin: var(--sp-lg) 0; }
+.roadmap-week { padding: var(--sp-sm); background: var(--clr-bg-surface); border: 2px solid var(--clr-border-dim); text-align: center; font-family: var(--font-pixel); font-size: 8px; line-height: 1.4; transition: all .15s steps(2); cursor: default; }
+.roadmap-week:hover { border-color: var(--clr-accent); box-shadow: 0 0 8px var(--clr-accent); transform: translateY(-3px); }
+.roadmap-week .wl { color: var(--clr-heading); display: block; margin-bottom: 2px; }
+.roadmap-week .wp { color: var(--clr-text-dim); display: block; font-size: 7px; }
+.roadmap-week.beginner { border-left: 3px solid var(--clr-accent2); }
+.roadmap-week.intermediate { border-left: 3px solid var(--clr-warn); }
+.roadmap-week.advanced { border-left: 3px solid var(--clr-accent); }
+
+/* HIGHLIGHT / TIP / FAQ */
+.highlight-box { border: 3px solid var(--clr-accent); padding: var(--sp-lg); margin: var(--sp-lg) 0; background: rgba(192,48,96,.04); position: relative; }
+.highlight-box::before { content: '★ 重点'; position: absolute; top: -12px; left: var(--sp-md); background: var(--clr-bg); padding: 0 var(--sp-sm); font-family: var(--font-pixel); font-size: 10px; color: var(--clr-accent); }
+.tip-box { border: 2px dashed var(--clr-accent2); padding: var(--sp-md); margin: var(--sp-md) 0; background: rgba(0,119,170,.03); }
+.tip-box::before { content: '💡 小贴士：'; font-family: var(--font-pixel); font-size: 9px; color: var(--clr-accent2); display: block; margin-bottom: var(--sp-xs); }
+.faq-item { margin-bottom: var(--sp-sm); }
+.faq-q { font-family: var(--font-pixel); font-size: 11px; color: var(--clr-warn); cursor: pointer; padding: var(--sp-sm); border: 2px solid var(--clr-border-dim); transition: border-color .15s steps(2); }
+.faq-q:hover { border-color: var(--clr-warn); }
+.faq-a { padding: var(--sp-md); border: 2px solid var(--clr-border-dim); border-top: none; font-size: var(--fs-small); }
+.step-list { list-style: none; padding: 0; counter-reset: step; }
+.step-list li { counter-increment: step; padding: var(--sp-sm) 0 var(--sp-sm) 48px; position: relative; margin-bottom: var(--sp-sm); }
+.step-list li::before { content: counter(step); position: absolute; left: 0; top: var(--sp-xs); width: 32px; height: 32px; background: var(--clr-accent); color: #000; font-family: var(--font-pixel); font-size: 14px; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; }
+.video-card { display: flex; gap: var(--sp-md); align-items: center; padding: var(--sp-md); border: 2px solid var(--clr-border-dim); margin: var(--sp-sm) 0; background: var(--clr-bg-surface); transition: all .15s steps(2); }
+.video-card:hover { border-color: var(--clr-danger); box-shadow: 0 0 10px rgba(255,51,102,.2); }
+.video-badge { font-family: var(--font-pixel); font-size: 8px; background: var(--clr-danger); color: #fff; padding: 4px 8px; white-space: nowrap; }
+
+/* BACK TO TOP */
+#back-to-top { position: fixed; bottom: var(--sp-lg); right: var(--sp-lg); z-index: 8000; width: 44px; height: 44px; background: var(--clr-bg-surface); border: var(--border-pixel); color: var(--clr-heading); font-family: var(--font-pixel); font-size: 16px; cursor: pointer; opacity: 0; visibility: hidden; transition: all .15s steps(2); display: flex; align-items: center; justify-content: center; }
+#back-to-top.visible { opacity: 1; visibility: visible; }
+#back-to-top:hover { box-shadow: 0 0 12px rgba(192,48,96,.25); color: var(--clr-accent); }
+footer { text-align: center; padding: var(--sp-2xl); border-top: var(--border-pixel); margin-top: var(--sp-3xl); background: var(--clr-bg-surface); }
+footer p { font-family: var(--font-pixel); font-size: 9px; color: var(--clr-text-dim); }
+
+/* ============================================================
+   PROGRESS INDICATOR — FLOATING SCROLL PERCENTAGE
+   ============================================================ */
+.scroll-indicator {
+  position: fixed; bottom: var(--sp-lg); left: var(--sp-lg); z-index: 8000;
+  font-family: var(--font-pixel); font-size: 9px; color: var(--clr-text-dim);
+  background: var(--clr-bg-surface); border: 2px solid var(--clr-border-dim);
+  padding: var(--sp-xs) var(--sp-sm); pointer-events: none;
+  box-shadow: 2px 2px 0 rgba(0,0,0,.06);
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  :root { --nav-height: 48px; }
+  .roadmap { grid-template-columns: repeat(4, 1fr); }
+  .card-stack-container { height: 750vh; }
+  .card-stack-item { height: 60vh; top: calc(var(--nav-height) + 8px); }
+  .showcase-row { grid-template-columns: 1fr; min-height: auto; gap: var(--sp-md); }
+  .showcase-number { font-size: 100px; }
+  #sticky-nav a { font-size: 8px; padding: 4px 6px; }
+  .task-card { flex-direction: column; }
+  .parallax-decor { display: none; }
+}
+@media (max-width: 480px) {
+  .roadmap { grid-template-columns: repeat(2, 1fr); }
+  #sticky-nav ul { gap: var(--sp-xs); }
+  .feature-grid { grid-template-columns: 1fr; }
+  .card-stack-container { height: 450vh; }
+}
+.reduced-motion * { animation: none !important; transition: none !important; }
+</style>
+</head>
+<body>
+
+<div class="scanlines"></div><div class="vignette"></div><div class="pixel-grid"></div>
+
+<!-- PIXEL ROBOTS — bottom-layer cartoon decorations -->
+<div class="pixel-bot bot-a" style="top:12%;left:3%;animation:bot-idle 3s ease-in-out infinite;">
+  <div class="ba-antenna"></div>
+  <div class="ba-head"></div><div class="ba-eye-l"></div><div class="ba-eye-r"></div>
+  <div class="ba-body"></div><div class="ba-arm-l"></div><div class="ba-arm-r"></div>
+  <div class="ba-leg-l"></div><div class="ba-leg-r"></div>
+</div>
+<div class="pixel-bot bot-b" style="top:55%;right:4%;animation:bot-idle2 3.5s ease-in-out infinite;">
+  <div class="bb-antenna-l"></div><div class="bb-antenna-r"></div>
+  <div class="bb-head"></div><div class="bb-eye-l"></div><div class="bb-eye-r"></div>
+  <div class="bb-body"></div><div class="bb-wheel"></div>
+</div>
+<div class="pixel-bot bot-c" style="top:38%;left:5%;animation:bot-idle 3.8s ease-in-out infinite;">
+  <div class="bc-head"></div><div class="bc-eye"></div><div class="bc-neck"></div>
+  <div class="bc-body"></div><div class="bc-leg-l"></div><div class="bc-leg-r"></div>
+</div>
+<div class="pixel-bot bot-d" style="top:72%;right:6%;animation:bot-idle2 4s ease-in-out infinite;">
+  <div class="bd-screen"></div><div class="bd-screen-inner"></div><div class="bd-stand"></div><div class="bd-base"></div>
+  <div class="bd-arm-l"></div><div class="bd-arm-r"></div>
+</div>
+<div class="pixel-bot bot-e" style="top:25%;right:10%;animation:bot-idle 3.2s ease-in-out infinite;">
+  <div class="be-ear-l"></div><div class="be-ear-r"></div>
+  <div class="be-head"></div><div class="be-eye-l"></div><div class="be-eye-r"></div>
+  <div class="be-body"></div><div class="be-leg-l"></div><div class="be-leg-r"></div>
+  <div class="be-tail"></div>
+</div>
+
+<!-- PARALLAX DECORATION -->
+<div class="parallax-decor d1">&lt;/&gt;</div>
+<div class="parallax-decor d2">{ }</div>
+<div class="parallax-decor d3">AI</div>
+<div class="parallax-decor d4">#</div>
+<div class="parallax-decor d5">&lt;CODE/&gt;</div>
+
+<!-- SCROLL INDICATOR -->
+<div class="scroll-indicator" id="scroll-pct">SCROLL: 0%</div>
+
+<!-- ===== HERO ===== -->
+<header id="hero">
+  <canvas class="hero-particles" id="particles"></canvas>
+  <div class="hero-float-blocks" id="float-blocks"></div>
+  <div class="hero-content">
+    <h1 class="hero-title">Claude Code<br>系统学习大纲</h1>
+    <p class="hero-subtitle">&gt; 从零基础到精通 —— 像聊天一样写代码 _</p>
+    <div class="hero-tags">
+      <span>零基础友好</span><span>10分钟上手</span><span>图文并茂</span><span>跟做就会</span>
+    </div>
+    <p class="hero-meta">[ v4.0 — 滚动特效版 ] &nbsp; [ 2026年6月 ] &nbsp; [ Card Stack + Parallax + Scroll Reveal ]</p>
+  </div>
+  <p class="hero-scroll">▼ 向下滚动体验卡片堆栈动画 ▼</p>
+</header>
+
+<!-- ===== NAV ===== -->
+<nav id="sticky-nav">
+  <ul>
+    <li><a href="#quickstart">▸ 10分钟速通</a></li>
+    <li><a href="#stack-intro">▸ 学习阶段</a></li>
+    <li><a href="#beginner">▸ 入门篇</a></li>
+    <li><a href="#intermediate">▸ 进阶篇</a></li>
+    <li><a href="#advanced">▸ 高级篇</a></li>
+    <li><a href="#appendix">▸ 附录</a></li>
+  </ul>
+  <div class="nav-progress" id="progress-bar"></div>
+</nav>
+
+<main>
+
+<!-- ============================================================ -->
+<!-- INTRO SECTION -->
+<!-- ============================================================ -->
+<section>
+  <h1>▌认识 Claude Code —— 你的 AI 编程伙伴</h1>
+  <div class="pixel-card reveal">
+    <p>想象一下——你有一个<strong>超级聪明的小助手</strong>，住在你的电脑里。你只需要用中文对它说"帮我做一个XX"，它就会<strong>自动帮你写代码、修Bug、创建网页</strong>。</p>
+    <p>这个新模式叫 <strong style="color:var(--clr-accent)">"Vibe Coding"（氛围编程）</strong>——你不用懂代码语法，你只需要<strong>描述你想要什么</strong>，Claude Code 帮你实现。</p>
+  </div>
+  <div class="highlight-box reveal">
+    <p><strong>打个比方：</strong>你肚子饿了——</p>
+    <p>🥡 传统编程 = 自己买菜、洗菜、切菜、炒菜</p>
+    <p>🍕 Vibe Coding = 告诉厨师你想吃什么，他做好端到你面前</p>
+    <p><strong>Claude Code 就是那个厨师，你只需要点菜。</strong></p>
+  </div>
+</section>
+
+<div class="section-divider">◆ 向下滚动 —— 体验卡片堆栈动画 ◆</div>
+
+<!-- ============================================================ -->
+<!-- ★★★ CARD STACK SCROLL SECTION — 3-COLUMN LAYOUT ★★★  -->
+<!-- ============================================================ -->
+<div class="card-stack-section" id="stack-intro">
+  <div class="card-stack-container">
+
+    <!-- Card 1: Overview -->
+    <div class="card-stack-item">
+      <div class="stack-card-inner theme-beginner">
+        <div class="stack-col col-left">
+          <div class="stack-card-icon">🟢</div>
+          <div class="stack-card-badge">PHASE 1</div>
+          <div class="stack-card-num">入门篇 · 1-2 周</div>
+          <div class="stack-card-title">▌像聊天一样<br>写代码</div>
+          <div class="stack-card-stat"><span class="stat-num">0</span><span class="stat-label">基础要求 · 完全零基础可学</span></div>
+        </div>
+        <div class="stack-col col-mid">
+          <div class="stack-card-subtitle">▸ 核心理念</div>
+          <div class="stack-card-desc">
+            <strong>Vibe Coding（氛围编程）</strong>不用懂代码语法，你只需要<strong>描述你想要什么</strong>，Claude Code 帮你实现。从完全不会编程的新手，到能独立用 AI 生成网页和小工具。
+          </div>
+        </div>
+        <div class="stack-col col-right">
+          <div class="stack-card-subtitle">▸ 你将学会</div>
+          <ul class="stack-card-list">
+            <li>安装 Claude Code + 首次对话</li>
+            <li>10 分钟生成第一个网页</li>
+            <li>用中文描述需求，AI 自动实现</li>
+            <li>让 AI 解释代码、修 Bug</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2: 10-min quickstart -->
+    <div class="card-stack-item">
+      <div class="stack-card-inner theme-beginner">
+        <div class="stack-col col-left">
+          <div class="stack-card-icon">⚡</div>
+          <div class="stack-card-badge">10 MIN</div>
+          <div class="stack-card-num">10分钟速通</div>
+          <div class="stack-card-title">▌先看到效果<br>再慢慢学</div>
+          <div class="stack-card-stat"><span class="stat-num">600W+</span><span class="stat-label">抖音播放量教学法</span></div>
+        </div>
+        <div class="stack-col col-mid">
+          <div class="stack-card-subtitle">▸ 核心哲学</div>
+          <div class="stack-card-desc">
+            先不管原理，<strong>10分钟内做出第一个东西</strong>，看到效果就有信心！就像学开车——先开一圈感受一下，再学发动机原理。
+          </div>
+        </div>
+        <div class="stack-col col-right">
+          <div class="stack-card-subtitle">▸ 四步上手</div>
+          <ul class="stack-card-list">
+            <li>第1步：安装 → <strong>3分钟</strong></li>
+            <li>第2步：登录 → <strong>2分钟</strong></li>
+            <li>第3步：说第一句话 → <strong>2分钟</strong></li>
+            <li>第4步：看到网页 → <strong>1分钟</strong></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3: Intermediate -->
+    <div class="card-stack-item">
+      <div class="stack-card-inner theme-intermediate">
+        <div class="stack-col col-left">
+          <div class="stack-card-icon">🟡</div>
+          <div class="stack-card-badge">PHASE 2</div>
+          <div class="stack-card-num">进阶篇 · 2-4 周</div>
+          <div class="stack-card-title">▌让 AI 更懂你<br>更高效</div>
+          <div class="stack-card-stat"><span class="stat-num">10x</span><span class="stat-label">效率提升目标</span></div>
+        </div>
+        <div class="stack-col col-mid">
+          <div class="stack-card-subtitle">▸ 关键突破</div>
+          <div class="stack-card-desc">
+            从"修改单个文件"到<strong>一句话改整个项目</strong>。配置 Hooks 让 AI 自动帮你格式化、检查错误。创建自己的 Skills 把常用操作打包成一条命令。
+          </div>
+        </div>
+        <div class="stack-col col-right">
+          <div class="stack-card-subtitle">▸ 核心技能</div>
+          <ul class="stack-card-list">
+            <li>跨文件批量修改：一句话改 20 个文件</li>
+            <li>Hooks 自动化：写完代码自动格式化检查</li>
+            <li>自定义 Skill：打包常用操作为一条命令</li>
+            <li>Plan Mode：先审方案再执行</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 4: Prompt Skills -->
+    <div class="card-stack-item">
+      <div class="stack-card-inner theme-intermediate">
+        <div class="stack-col col-left">
+          <div class="stack-card-icon">📋</div>
+          <div class="stack-card-badge">KEY SKILL</div>
+          <div class="stack-card-num">核心技巧</div>
+          <div class="stack-card-title">▌Prompt<br>黄金法则</div>
+          <div class="stack-card-stat"><span class="stat-num">5</span><span class="stat-label">条核心法则 · 来自 Claude 之父</span></div>
+        </div>
+        <div class="stack-col col-mid">
+          <div class="stack-card-subtitle">▸ 最重要的原则</div>
+          <div class="stack-card-desc">
+            <strong>写清楚"做什么"，不是"怎么做"</strong><br>
+            给具体例子比抽象描述好 100 倍。一次只做一件事。不满意就反馈——"颜色暗了""按钮小了"。像指挥助手，不像写技术文档。
+          </div>
+        </div>
+        <div class="stack-col col-right">
+          <div class="stack-card-subtitle">▸ 好坏对比</div>
+          <ul class="stack-card-list">
+            <li>❌ "帮我写代码"</li>
+            <li>✅ "做一个蓝色系网站，顶部导航+大图+底部版权"</li>
+            <li>❌ "做一个电商页面"</li>
+            <li>✅ "做像淘宝首页那样的网页"</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 5: Advanced -->
+    <div class="card-stack-item">
+      <div class="stack-card-inner theme-advanced">
+        <div class="stack-col col-left">
+          <div class="stack-card-icon">🟣</div>
+          <div class="stack-card-badge">PHASE 3</div>
+          <div class="stack-card-num">高级篇 · 4-8 周</div>
+          <div class="stack-card-title">▌给 Claude 装上<br>"万能接口"</div>
+          <div class="stack-card-stat"><span class="stat-num">∞</span><span class="stat-label">无限扩展能力</span></div>
+        </div>
+        <div class="stack-col col-mid">
+          <div class="stack-card-subtitle">▸ 能力质变</div>
+          <div class="stack-card-desc">
+            MCP 协议让 Claude 不只是写代码，还能<strong>操作数据库、控制浏览器、调用 API</strong>。多 Agent 工作流让你同时指挥多个 AI 并行工作——一个审查代码，一个查文档，一个写测试。
+          </div>
+        </div>
+        <div class="stack-col col-right">
+          <div class="stack-card-subtitle">▸ 你将掌握</div>
+          <ul class="stack-card-list">
+            <li>MCP Server：连接数据库/API/文件系统</li>
+            <li>多 Agent 编排：审查/设计/研究/迁移</li>
+            <li>Agent SDK：构建专属领域 AI Agent</li>
+            <li>团队配置 + CI/CD 自动审查集成</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 6: Enterprise -->
+    <div class="card-stack-item">
+      <div class="stack-card-inner theme-advanced">
+        <div class="stack-col col-left">
+          <div class="stack-card-icon">🔒</div>
+          <div class="stack-card-badge">ENTERPRISE</div>
+          <div class="stack-card-num">企业级实践</div>
+          <div class="stack-card-title">▌团队协作<br>& 安全合规</div>
+          <div class="stack-card-stat"><span class="stat-num">100%</span><span class="stat-label">覆盖企业安全要求</span></div>
+        </div>
+        <div class="stack-col col-mid">
+          <div class="stack-card-subtitle">▸ 从个人到团队</div>
+          <div class="stack-card-desc">
+            从个人工具升级为<strong>团队基础设施</strong>。统一 CLAUDE.md + Settings + Skills，PR 自动触发 AI 审查。API Key 最小权限 + 审计日志 + 合规部署。
+          </div>
+        </div>
+        <div class="stack-col col-right">
+          <div class="stack-card-subtitle">▸ 企业清单</div>
+          <ul class="stack-card-list">
+            <li>CLAUDE.md + Skills 团队共享配置</li>
+            <li>GitHub Actions 自动 AI 代码审查</li>
+            <li>API Key 管理 + 权限最小化</li>
+            <li>审计日志 + 合规 + 私有部署</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 7: 10-min Quickstart Detail -->
+    <div class="card-stack-item">
+      <div class="stack-card-inner theme-beginner">
+        <div class="stack-col col-left">
+          <div class="stack-card-icon">⚡</div>
+          <div class="stack-card-badge">TUTORIAL</div>
+          <div class="stack-card-num">10分钟速通</div>
+          <div class="stack-card-title">▌从零到<br>第一个网页</div>
+          <div class="stack-card-stat"><span class="stat-num">10</span><span class="stat-label">分钟 · 4步上手</span></div>
+        </div>
+        <div class="stack-col col-mid">
+          <div class="stack-card-subtitle">▸ 教学理念</div>
+          <div class="stack-card-desc">
+            先不管原理，<strong>先看到效果</strong>！就像学开车——先开一圈感受一下，再回来学发动机原理。10分钟内，你就能用中文说出你的第一个网页。
+          </div>
+        </div>
+        <div class="stack-col col-right">
+          <div class="stack-card-subtitle">▸ 四步上手</div>
+          <ul class="stack-card-list">
+            <li>第1步：安装 Node.js → 3分钟</li>
+            <li>第2步：claude login 登录 → 2分钟</li>
+            <li>第3步：说第一句话 → 2分钟</li>
+            <li>第4步：看到网页成果 → 1分钟</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 8: Beginner Detail -->
+    <div class="card-stack-item">
+      <div class="stack-card-inner theme-beginner">
+        <div class="stack-col col-left">
+          <div class="stack-card-icon">📗</div>
+          <div class="stack-card-badge">DETAIL</div>
+          <div class="stack-card-num">入门实战 · 1-2 周</div>
+          <div class="stack-card-title">▌8个命令<br>闯天下</div>
+          <div class="stack-card-stat"><span class="stat-num">8</span><span class="stat-label">核心命令 · 记住就能干活</span></div>
+        </div>
+        <div class="stack-col col-mid">
+          <div class="stack-card-subtitle">▸ 核心内容</div>
+          <div class="stack-card-desc">
+            安装配置 → <strong>8个必记命令</strong>：/help /init /clear /compact /plan /review /fast /tasks。配置 CLAUDE.md 让 AI 更懂你的项目。用中文调样式、修Bug、生成工具。
+          </div>
+        </div>
+        <div class="stack-col col-right">
+          <div class="stack-card-subtitle">▸ 实践任务</div>
+          <ul class="stack-card-list">
+            <li>装好 Claude Code 说第一句话</li>
+            <li>用中文修改网页颜色/标题</li>
+            <li>让 AI 解释一段看不懂的代码</li>
+            <li>做一个完整 Todo List 小工具</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 9: Intermediate Detail -->
+    <div class="card-stack-item">
+      <div class="stack-card-inner theme-intermediate">
+        <div class="stack-col col-left">
+          <div class="stack-card-icon">📘</div>
+          <div class="stack-card-badge">DETAIL</div>
+          <div class="stack-card-num">进阶实战 · 2-4 周</div>
+          <div class="stack-card-title">▌让 AI 变成<br>自动化工厂</div>
+          <div class="stack-card-stat"><span class="stat-num">3</span><span class="stat-label">大核心技能 · Hooks/Skills/Plan</span></div>
+        </div>
+        <div class="stack-col col-mid">
+          <div class="stack-card-subtitle">▸ 核心升级</div>
+          <div class="stack-card-desc">
+            <strong>Hooks</strong>：自动触发器——写完代码自动格式化检查，完全不用操心。<br>
+            <strong>Skills</strong>：自定义快捷指令——一个命令完成整套操作。<br>
+            <strong>Plan Mode</strong>：先审方案再执行——复杂任务不翻车。
+          </div>
+        </div>
+        <div class="stack-col col-right">
+          <div class="stack-card-subtitle">▸ 你将掌握</div>
+          <ul class="stack-card-list">
+            <li>PostToolUse Hook 自动格式化</li>
+            <li>创建专属 Skill 快捷指令</li>
+            <li>/plan 先审方案再动手</li>
+            <li>一句话批量修改多个文件</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 10: Advanced Detail -->
+    <div class="card-stack-item">
+      <div class="stack-card-inner theme-advanced">
+        <div class="stack-col col-left">
+          <div class="stack-card-icon">📙</div>
+          <div class="stack-card-badge">DETAIL</div>
+          <div class="stack-card-num">高级实战 · 4-8 周</div>
+          <div class="stack-card-title">▌无限扩展<br>多 Agent 协作</div>
+          <div class="stack-card-stat"><span class="stat-num">∞</span><span class="stat-label">MCP + Agent SDK + Workflow</span></div>
+        </div>
+        <div class="stack-col col-mid">
+          <div class="stack-card-subtitle">▸ 质变突破</div>
+          <div class="stack-card-desc">
+            <strong>MCP 协议</strong>：连接数据库、GitHub、浏览器——像给 Claude 装"外挂"。<br>
+            <strong>多 Agent</strong>：3 个 AI 同时审查代码，投票决定是不是 Bug。<br>
+            <strong>Agent SDK</strong>：构建专属领域智能体。
+          </div>
+        </div>
+        <div class="stack-col col-right">
+          <div class="stack-card-subtitle">▸ 你将掌握</div>
+          <ul class="stack-card-list">
+            <li>MCP Server 开发与部署</li>
+            <li>多 Agent 并行编排工作流</li>
+            <li>团队 CLAUDE.md 共享配置</li>
+            <li>CI/CD 自动 AI 代码审查</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 11: Appendix -->
+    <div class="card-stack-item">
+      <div class="stack-card-inner theme-advanced">
+        <div class="stack-col col-left">
+          <div class="stack-card-icon">📚</div>
+          <div class="stack-card-badge">RESOURCES</div>
+          <div class="stack-card-num">附录 · 资源索引</div>
+          <div class="stack-card-title">▌命令速查<br>+ 学习路线</div>
+          <div class="stack-card-stat"><span class="stat-num">8</span><span class="stat-label">周路线 · 从零到精通</span></div>
+        </div>
+        <div class="stack-col col-mid">
+          <div class="stack-card-subtitle">▸ 资源一览</div>
+          <div class="stack-card-desc">
+            <strong>命令速查表</strong>：11 个常用命令 + 人话翻译<br>
+            <strong>视频教程</strong>：抖音/B站/头条 Claude Code 最新教程<br>
+            <strong>在线课程</strong>：Udemy / LinkedIn / GitHub 精选资源<br>
+            <strong>官方文档</strong>：docs.anthropic.com + MCP 协议官网
+          </div>
+        </div>
+        <div class="stack-col col-right">
+          <div class="stack-card-subtitle">▸ 推荐资源</div>
+          <ul class="stack-card-list">
+            <li>Claude Code 之父 13 条技巧（头条）</li>
+            <li>「寒武纪AI」15 Skills 实战（抖音）</li>
+            <li>胎教级全栈教程（B站）</li>
+            <li>Vibe Coding Cheatsheet（GitHub）</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="section-divider">◆ 卡片堆栈动画 —— 核心学习阶段概览完成 ◆</div>
+
+<!-- ============================================================ -->
+<!-- SHOWCASE ROWS (PARALLAX STYLE) -->
+<!-- ============================================================ -->
+<section>
+  <h1>▌学习路径可视化</h1>
+
+  <div class="showcase-row reveal">
+    <div class="showcase-text">
+      <h2>入门 · 你的第一次 Vibe Coding</h2>
+      <p>4 步从零到看到成果。不需要理解任何代码概念，只需要<strong>用中文说出你的需求</strong>。</p>
+      <div class="tip-box"><p>PCMag 记者完全不会编程，用了 3 天 6 小时就自己建了一个房产网站。</p></div>
+    </div>
+    <div class="showcase-visual" id="showcase1">
+      <div class="showcase-number">01</div>
+      <div class="showcase-visual-inner" style="color:var(--clr-accent2)">💬</div>
+    </div>
+  </div>
+
+  <div class="showcase-row reverse reveal">
+    <div class="showcase-text">
+      <h2>进阶 · 从单文件到自动化</h2>
+      <p>学会<strong>一次改多个文件</strong>、配置自动触发器、创建专属快捷指令。Claude 从"助手"变成"自动化工厂"。</p>
+    </div>
+    <div class="showcase-visual" id="showcase2">
+      <div class="showcase-number">02</div>
+      <div class="showcase-visual-inner" style="color:var(--clr-warn)">⚙️</div>
+    </div>
+  </div>
+
+  <div class="showcase-row reveal">
+    <div class="showcase-text">
+      <h2>高级 · 万能的接口 + 多 Agent</h2>
+      <p>MCP 让 Claude 连接外部世界，Workflow 让<strong>多个 AI 同时为你工作</strong>。从个人生产力到团队基础设施。</p>
+    </div>
+    <div class="showcase-visual" id="showcase3">
+      <div class="showcase-number">03</div>
+      <div class="showcase-visual-inner" style="color:var(--clr-accent)">🚀</div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider">◆ 详细教程开始 ◆</div>
+
+<!-- ============================================================ -->
+<!-- QUICKSTART -->
+<!-- ============================================================ -->
+<section id="quickstart">
+  <h1>▌10 分钟速通 —— 看到效果就有信心！</h1>
+
+  <h2>第 1 步：安装（3 分钟）</h2>
+  <ol class="step-list">
+    <li>打开电脑的<strong>命令提示符</strong>（按 <code>Win+R</code>，输入 <code>cmd</code>，回车）</li>
+    <li>复制粘贴下面这条命令，回车：<br><code>npm install -g @anthropic-ai/claude-code</code></li>
+    <li>等待安装完成（看到进度条走完就 OK）</li>
+  </ol>
+
+  <h2>第 2 步：登录（2 分钟）</h2>
+  <ol class="step-list">
+    <li>在同一个黑窗口输入：<code>claude login</code></li>
+    <li>浏览器会自动打开登录页面 → 注册/登录 Anthropic 账号</li>
+    <li>看到 "Login Successful" 就 OK！</li>
+  </ol>
+
+  <h2>第 3 步：说第一句话（2 分钟）</h2>
+  <ol class="step-list">
+    <li>在项目文件夹里，输入 <code>claude</code> 回车</li>
+    <li>输入：<code>帮我生成一个漂亮的网页，标题是"Hello World"，背景渐变紫色</code></li>
+    <li>Claude Code 会自动创建 HTML 文件，选 Allow 保存</li>
+  </ol>
+
+  <h2>第 4 步：看到成果！（1 分钟）</h2>
+  <ol class="step-list">
+    <li>在文件夹里找到生成的 HTML 文件，双击打开</li>
+    <li>看到你自己"说"出来的网页了吧！</li>
+  </ol>
+
+  <div class="highlight-box reveal">
+    <p><strong>🎉 恭喜！你已经完成第一次 Vibe Coding 了。</strong></p>
+    <p>你不需要知道 HTML 是什么、CSS 怎么写——你只需要用中文描述你想要什么，AI 帮你实现。</p>
+  </div>
+</section>
+
+<div class="section-divider">◆ 10分钟速通完成 ◆</div>
+
+<!-- ============================================================ -->
+<!-- BEGINNER -->
+<!-- ============================================================ -->
+<section id="beginner">
+  <h1>▌入门篇 —— 像聊天一样写代码（1-2周）</h1>
+  <div class="pixel-card reveal">
+    <h3 style="margin-top:0;color:var(--clr-heading)">🎯 学完能做什么</h3>
+    <p>✅ 独立安装和启动 Claude Code</p>
+    <p>✅ 用中文描述需求，让 AI 自动生成网页/脚本/小程序</p>
+    <p>✅ 能让 AI 帮你修改代码、解释代码、修 Bug</p>
+  </div>
+
+  <h2>1.1 准备工作 —— 电脑白也能搞定</h2>
+  <table class="pixel-table">
+    <thead><tr><th>软件</th><th>怎么装</th><th>要钱吗</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Node.js</strong></td><td>去 <a href="https://nodejs.org" target="_blank" rel="noopener">nodejs.org</a> 点绿色大按钮</td><td>免费</td></tr>
+      <tr><td><strong>好用的终端</strong></td><td>Win10/11 已有；或装 <a href="https://aka.ms/terminal" target="_blank" rel="noopener">Windows Terminal</a></td><td>免费</td></tr>
+      <tr><td><strong>VS Code</strong>（推荐）</td><td>去 <a href="https://code.visualstudio.com" target="_blank" rel="noopener">code.visualstudio.com</a> 下载</td><td>免费</td></tr>
+    </tbody>
+  </table>
+
+  <div class="code-block"><pre># 安装 Claude Code
+npm install -g @anthropic-ai/claude-code
+
+# 验证装好了没
+claude --version
+
+# 登录（最简单的方式）
+claude login
+
+# 进入项目，开始对话
+cd my-project
+claude</pre></div>
+
+  <h3>常见安装问题 FAQ</h3>
+  <div class="faq-item"><div class="faq-q">Q: "npm 不是内部或外部命令" 怎么办？</div><div class="faq-a">没装 Node.js，或者装完没重启电脑。去 nodejs.org 下载安装，装完<strong>重启电脑</strong>再试。</div></div>
+  <div class="faq-item"><div class="faq-q">Q: 提示权限不够 / Permission Denied？</div><div class="faq-a">Windows：右键点终端图标，选"以管理员身份运行"。Mac：命令前面加 <code>sudo</code>。</div></div>
+  <div class="faq-item"><div class="faq-q">Q: 安装很慢怎么办？</div><div class="faq-a">换国内镜像：<code>npm config set registry https://registry.npmmirror.com</code> 再安装。</div></div>
+
+  <h2>1.2 必须记住的 8 个命令</h2>
+  <table class="pixel-table">
+    <thead><tr><th>命令</th><th>翻译成人话</th><th>什么时候用</th></tr></thead>
+    <tbody>
+      <tr><td><code>/help</code></td><td>救命，我不会用</td><td>任何时候</td></tr>
+      <tr><td><code>/init</code></td><td>让 Claude 认识这个项目</td><td>新项目第一件事</td></tr>
+      <tr><td><code>/clear</code></td><td>清空聊天，重新开始</td><td>换话题</td></tr>
+      <tr><td><code>/compact</code></td><td>压缩聊天，省点钱</td><td>聊了很久</td></tr>
+      <tr><td><code>/plan</code></td><td>先出方案不写代码</td><td>复杂任务</td></tr>
+      <tr><td><code>/review</code></td><td>检查代码有没有问题</td><td>提交前</td></tr>
+      <tr><td><code>/fast</code></td><td>切快/慢模式</td><td>简单任务用快</td></tr>
+      <tr><td><code>/tasks</code></td><td>看看后台在跑什么</td><td>有后台任务</td></tr>
+    </tbody>
+  </table>
+
+  <h2>1.3 入门实践任务</h2>
+  <div class="task-card reveal"><div class="task-num">任务一</div><div class="task-content"><strong>安装并说第一句话</strong><p>安装 Claude Code → <code>/init</code> → 让它生成一个个人介绍网页。目标：看到 AI 帮你写的第一行代码。</p></div><div class="task-time">⏱ 30 分钟</div></div>
+  <div class="task-card reveal"><div class="task-num">任务二</div><div class="task-content"><strong>用中文改样式</strong><p>告诉 Claude："背景颜色改成深蓝"、"标题大一点"、"加个圆角边框"。目标：学会用自然语言调 UI。</p></div><div class="task-time">⏱ 20 分钟</div></div>
+  <div class="task-card reveal"><div class="task-num">任务三</div><div class="task-content"><strong>让 AI 解释代码</strong><p>找一段看不懂的代码，问："这段代码是什么意思？逐行解释"。目标：学会用 AI 学习代码。</p></div><div class="task-time">⏱ 20 分钟</div></div>
+  <div class="task-card reveal"><div class="task-num">任务四</div><div class="task-content"><strong>做一个完整小工具</strong><p>让 Claude 做"待办事项"网页（Todo List）：添加、删除、标记完成。目标：完成第一个完整功能。</p></div><div class="task-time">⏱ 1 小时</div></div>
+</section>
+
+<div class="section-divider">◆ 入门篇完成 ◆</div>
+
+<!-- ============================================================ -->
+<!-- NEW: CLAUDE.md 深度指南 -->
+<!-- ============================================================ -->
+<section id="claude-md-guide">
+  <h1>▌CLAUDE.md 深度指南 —— 你回报最高的投资</h1>
+  <div class="pixel-card reveal">
+    <h3 style="margin-top:0;color:var(--clr-heading)">💡 核心认知</h3>
+    <p><strong>CLAUDE.md 是 Claude Code 每次对话最先读取的文件</strong>——它在 Claude 触碰任何代码之前就注入完整上下文。这个时序设计是刻意为之，用好了威力巨大。</p>
+    <p>顶尖团队的共识：<strong>CLAUDE.md 是你在 Claude Code 中回报最高的单项投入</strong>。一份好的 CLAUDE.md 相当于每次对话都有一位资深架构师在旁边把关。</p>
+  </div>
+
+  <h2>基础 vs 高级 CLAUDE.md</h2>
+  <table class="pixel-table">
+    <thead><tr><th>级别</th><th>内容</th><th>效果</th></tr></thead>
+    <tbody>
+      <tr><td><strong>🟢 入门</strong></td><td>项目简介 + 技术栈</td><td>Claude 了解项目基本情况</td></tr>
+      <tr><td><strong>🟡 进阶</strong></td><td>+ 构建命令 + 测试规范 + 代码风格</td><td>Claude 生成的代码直接符合规范</td></tr>
+      <tr><td><strong>🟣 高级</strong></td><td>+ 架构边界 + 禁区声明 + 分层规则</td><td>Claude 绝不会越界，团队级一致性</td></tr>
+    </tbody>
+  </table>
+
+  <h2>架构边界 —— 别只说"遵循MVC"，要说清楚规则</h2>
+  <div class="code-block"><pre># ❌ 模糊的规则（Claude 可以绕过）
+遵循 MVC 模式，代码要整洁。
+
+# ✅ 精确的规则（Claude 无法绕过）
+数据库访问 ONLY through src/repos/ 目录下的 Repository 类
+API 路由定义在 src/routes/ 目录，一个文件一个路由组
+src/internal/ 的导出 NEVER 被外部目录 import
+所有组件必须通过 src/components/index.ts 统一导出</pre></div>
+
+  <h2>Monorepo 分层 CLAUDE.md</h2>
+  <div class="pixel-card reveal">
+    <p>大项目不要把所有规则塞进一个文件。用<strong>层级式 CLAUDE.md</strong>：</p>
+    <p>📁 <code>CLAUDE.md</code>（根目录）→ 全局规则：通用代码风格、Git 规范、安全红线</p>
+    <p>📁 <code>packages/web/CLAUDE.md</code> → 前端专属：React 模式、组件库、路由约定</p>
+    <p>📁 <code>packages/api/CLAUDE.md</code> → 后端专属：数据库访问层、API 版本策略</p>
+    <p>Claude 会自动读取当前工作目录及所有父目录的 CLAUDE.md，精准注入对应的上下文。</p>
+  </div>
+
+  <h2>实战模板</h2>
+  <div class="code-block"><pre># 项目：电商后台管理系统
+- 技术栈：Next.js 14 + TypeScript + Prisma + PostgreSQL
+- 构建：pnpm dev / pnpm build / pnpm test
+- 测试：Vitest，覆盖率 > 80%，关键路径 > 95%
+
+## 硬性规则（不可违反）
+- 数据库操作只能通过 prisma client，禁止 raw SQL
+- API 响应格式：{ success: boolean, data?: T, error?: string }
+- 所有用户输入必须通过 zod schema 校验
+- 密码使用 bcrypt，TOKEN 使用 jose 库
+
+## 代码风格
+- 组件：函数组件 + TypeScript，禁止 class 组件
+- 命名：组件 PascalCase，函数 camelCase，常量 UPPER_SNAKE
+- 每个文件只导出一个主要组件/函数
+
+## 禁止区域
+- src/legacy/ — 旧系统代码，正在迁移中，不要新增依赖
+- src/vendor/ — 第三方源码，只读</pre></div>
+
+  <div class="highlight-box reveal">
+    <p><strong>🎯 关键原则：</strong>CLAUDE.md 表达的是你的<strong>意图</strong>（Claude 可以围绕它推理），Hooks 表达的是<strong>机械规则</strong>（Claude 无法覆盖）。两者搭配才是最稳健的方案。</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- INTERMEDIATE -->
+<!-- ============================================================ -->
+<section id="intermediate">
+  <h1>▌进阶篇 —— 让 AI 更懂你、更高效（2-4周）</h1>
+  <div class="pixel-card reveal">
+    <h3 style="margin-top:0;color:var(--clr-heading)">🎯 学完能做什么</h3>
+    <p>✅ 一次让 AI 修改项目多个文件</p>
+    <p>✅ 配置 Hook 让 AI 自动格式化代码</p>
+    <p>✅ 创建自己的 Skill 快捷指令</p>
+    <p>✅ 使用 Plan Mode 先审方案再动手</p>
+  </div>
+
+  <h2>2.1 Hooks —— 让 AI 自动帮你"打扫"</h2>
+  <p>Hook 就像 <strong>自动触发器</strong>。每次 AI 编辑完代码，自动帮你格式化、检查错误。你完全不用操心。</p>
+  <div class="code-block"><pre>{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [{
+          "type": "command",
+          "command": "npx prettier --write \"$CLAUDE_TOOL_FILE_PATH\""
+        }]
+      }
+    ]
+  }
+}</pre></div>
+  <p>把这个配置放到项目里，以后 Claude 写完代码<strong>自动用 Prettier 格式化</strong>——完全不用你动手。</p>
+
+  <h2>2.2 Skills —— 创建你自己的"快捷指令"</h2>
+  <div class="code-block"><pre>---
+name: create-page
+description: 一键创建新页面（HTML+CSS+JS 全套）
+---
+当用户说 /create-page [页面名] 时：
+1. 创建 [页面名].html（含标准 HTML5 模板）
+2. 创建 css/[页面名].css（含常用样式）
+3. 创建 js/[页面名].js（含基础交互）
+4. 在 index.html 中添加导航链接</pre></div>
+
+  <h2>2.3 进阶实践任务</h2>
+  <div class="task-card reveal"><div class="task-num">任务一</div><div class="task-content"><strong>配置自动格式化 Hook</strong><p>加入 PostToolUse Hook，每次编辑后自动 Prettier 格式化。观察效果。</p></div><div class="task-time">⏱ 1 小时</div></div>
+  <div class="task-card reveal"><div class="task-num">任务二</div><div class="task-content"><strong>创建自己的 Skill</strong><p>根据你经常做的重复工作，设计一个专用 Skill。</p></div><div class="task-time">⏱ 2 小时</div></div>
+  <div class="task-card reveal"><div class="task-num">任务三</div><div class="task-content"><strong>Plan Mode 实战</strong><p>对一个功能模块用 /plan 先看方案，审核后再让 AI 执行。</p></div><div class="task-time">⏱ 3 小时</div></div>
+  <div class="task-card reveal"><div class="task-num">任务四</div><div class="task-content"><strong>/code-review 审查代码</strong><p>对最近的改动运行 /code-review，学 AI 的审查思路。</p></div><div class="task-time">⏱ 1 小时</div></div>
+</section>
+
+<div class="section-divider">◆ 进阶篇完成 ◆</div>
+
+<!-- ============================================================ -->
+<!-- NEW: Hooks 完全指南 + 上下文管理 -->
+<!-- ============================================================ -->
+<section id="hooks-guide">
+  <h1>▌Hooks 完全指南 —— 自动化治理，无法被说服绕过</h1>
+  <div class="pixel-card reveal">
+    <h3 style="margin-top:0;color:var(--clr-heading)">🔑 关键区别</h3>
+    <p><strong>CLAUDE.md</strong> = 你的意图声明（Claude 可以围绕它推理，也可能在复杂场景下"灵活处理"）</p>
+    <p><strong>Hooks</strong> = 机械执行规则（Claude 无法覆盖，无法说服，无法绕过）</p>
+    <p>两者搭配 = <strong>意图引导 + 机械保障</strong>，比任何一种单独使用都稳健得多。</p>
+  </div>
+
+  <h2>事件生命周期 —— 8 个关键挂载点</h2>
+  <table class="pixel-table">
+    <thead><tr><th>事件</th><th>触发时机</th><th>典型用途</th></tr></thead>
+    <tbody>
+      <tr><td><strong>PreToolUse</strong></td><td>工具执行前</td><td>拦截危险命令、阻止写入保护区</td></tr>
+      <tr><td><strong>PostToolUse</strong></td><td>工具执行后</td><td>自动格式化代码、Slack 通知团队</td></tr>
+      <tr><td><strong>UserPromptSubmit</strong></td><td>用户提交 Prompt 时</td><td>注入额外上下文、拦截违规请求</td></tr>
+      <tr><td><strong>Stop</strong></td><td>主会话结束时</td><td>触发审计日志、清理临时文件</td></tr>
+      <tr><td><strong>SubagentStop</strong></td><td>子 Agent 完成时</td><td>子任务完成通知、结果汇总</td></tr>
+      <tr><td><strong>PreCompact</strong></td><td>上下文压缩前</td><td>注入自定义指令到压缩摘要中</td></tr>
+      <tr><td><strong>SessionStart</strong></td><td>新会话启动时</td><td>设置会话状态、加载环境变量</td></tr>
+      <tr><td><strong>Notification</strong></td><td>Claude 请求权限时</td><td>自定义权限审批流程</td></tr>
+    </tbody>
+  </table>
+
+  <h2>PreToolUse —— 最强大的安全防线</h2>
+  <div class="code-block"><pre>{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [{
+          "type": "command",
+          "command": "node scripts/guard-bash.js"
+        }]
+      }
+    ]
+  }
+}</pre></div>
+  <p><strong>guard-bash.js</strong> 会检查 Claude 即将执行的每条命令。如果命令试图删除受保护的目录、访问敏感文件或执行危险操作——直接拦截。</p>
+
+  <h3>Exit Code 2 技巧 —— 静默拦截</h3>
+  <div class="highlight-box reveal">
+    <p><strong>🔥 高级技巧：</strong>PreToolUse 或 PostToolUse Hook 返回 <strong>exit code 2</strong> 会<strong>静默阻断</strong>该操作并强制回滚。Claude 不会收到任何错误信息——操作根本没发生。这比 exit code 1（会显示错误）更干净。</p>
+  </div>
+
+  <h2>PostToolUse —— 写完代码自动"打扫"</h2>
+  <div class="code-block"><pre>{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          { "type": "command", "command": "npx prettier --write \"${CLAUDE_TOOL_FILE_PATH}\"" },
+          { "type": "command", "command": "npx eslint --fix \"${CLAUDE_TOOL_FILE_PATH}\"" }
+        ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [{
+          "type": "command",
+          "command": "curl -X POST -H 'Content-type: application/json' --data '{\"text\":\"Code updated by Claude\"}' YOUR_SLACK_WEBHOOK"
+        }]
+      }
+    ]
+  }
+}</pre></div>
+  <p>每次 Claude 编辑完文件 → <strong>自动 Prettier 格式化 → 自动 ESLint 检查 → 自动 Slack 通知团队</strong>。全程不需要你动手。</p>
+
+  <h2>SessionStart + PreCompact —— 自动化会话管理</h2>
+  <div class="code-block"><pre>{
+  "hooks": {
+    "SessionStart": [
+      { "type": "command", "command": "echo \"Session $(date -Iseconds)\" >> .claude/session.log" }
+    ],
+    "PreCompact": [
+      { "type": "command", "command": "cat CLAUDE.md >> /tmp/compact-context.txt" }
+    ]
+  }
+}</pre></div>
+
+  <div class="section-divider">◆ Hooks 完成 —— 下面是上下文管理 ◆</div>
+
+  <h1>▌上下文管理 —— 烧钱 vs 高效的分水岭</h1>
+  <div class="pixel-card reveal">
+    <p>多个来源一致指出：<strong>激进的上下文管理是成功团队与烧钱团队之间的分水岭</strong>。不是"用更多 Token 就更聪明"——恰恰相反，上下文窗口满了之后，加更多内容<strong>反而让 Claude 表现更差</strong>。</p>
+  </div>
+
+  <h2>四个关键命令</h2>
+  <table class="pixel-table">
+    <thead><tr><th>命令</th><th>大白话</th><th>什么时候必须用</th></tr></thead>
+    <tbody>
+      <tr><td><code>/compact</code></td><td>压缩聊天，省 Token</td><td>Claude 开始重复自己、绕圈时——<strong>停止推理，立即压缩</strong></td></tr>
+      <tr><td><code>/btw</code></td><td>"顺便问一下"</td><td>快速确认小事，不污染主会话上下文</td></tr>
+      <tr><td><code>/undo</code></td><td>撤销上一轮</td><td>包括代码改动一起回滚，比往前修正快得多</td></tr>
+      <tr><td><code>/fork</code></td><td>开一个完全隔离的分支</td><td>任何有架构影响的功能——<strong>先 Fork 再动手</strong></td></tr>
+    </tbody>
+  </table>
+
+  <h2>Auto-Memory 模式 —— 让经验自动积累</h2>
+  <div class="highlight-box reveal">
+    <p><strong>🔁 被低估的好习惯：</strong>每次重要会话结束时，用 <code>## Summary of learnings</code> 块记录：</p>
+    <p>✅ 做了什么决定 → ✅ 排除了什么方案 → ✅ 发现了什么约束 → ✅ 为什么这么做</p>
+    <p>Claude Code 的 Dream / Auto-Memory 系统会扫描已完成的会话，把经验自动注入未来的对话。<strong>这会随着会话数量复利增长。</strong></p>
+  </div>
+
+  <h2>/fork —— 架构级隔离的杀手锏</h2>
+  <div class="pixel-card reveal">
+    <p><code>/fork</code> 创建一个<strong>完全隔离的对话分支</strong>，拥有独立的 plan 文件和 transcript。一个 fork 里做出的推理<strong>绝不会污染另一个 fork</strong>。</p>
+    <p><strong>规则非常简单：</strong>任何有架构影响的特性，先 <code>/fork</code> 再动手。等到 fork 里的方案稳定了，再合并回主会话。</p>
+    <div class="tip-box"><p>💡 在 fork 里做探索性工作（"试试这个方案行不行"），失败了直接丢弃 fork，不会在你的主会话里留下任何垃圾推理。</p></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- ADVANCED -->
+<!-- ============================================================ -->
+<section id="advanced">
+  <h1>▌高级篇 —— 成为 Claude Code 高手（4-8周）</h1>
+  <div class="pixel-card reveal">
+    <h3 style="margin-top:0;color:var(--clr-heading)">🎯 学完能做什么</h3>
+    <p>✅ 让 Claude 连接外部工具（数据库、GitHub、浏览器）</p>
+    <p>✅ 编排多个 AI Agent 并行工作</p>
+    <p>✅ 搭建团队级配置</p>
+    <p>✅ 自己开发 MCP Server</p>
+  </div>
+
+  <h2>3.1 MCP —— 给 Claude 装上"万能接口"</h2>
+  <p><strong>一句话解释：</strong>让 Claude Code 不只是写代码，还能<strong>操作数据库、控制浏览器、搜索网页</strong>——像给 Claude 装上各种"外挂"。</p>
+  <div class="code-block"><pre># 文件系统
+claude mcp add filesystem -s user -- npx -y @modelcontextprotocol/server-filesystem ~/Documents
+
+# GitHub 操作
+claude mcp add github -s user -e GITHUB_TOKEN=xxx -- npx -y @modelcontextprotocol/server-github
+
+# 数据库查询
+claude mcp add postgres -s user -e DATABASE_URL=xxx -- npx -y @modelcontextprotocol/server-postgres
+
+# 浏览器控制
+claude mcp add puppeteer -s user -- npx -y @modelcontextprotocol/server-puppeteer</pre></div>
+
+  <h3>写一个自己的 MCP Server</h3>
+  <div class="code-block"><pre>import { Server } from "@modelcontextprotocol/sdk/server/index.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+
+const server = new Server({ name: "my-tools", version: "1.0.0" }, { capabilities: { tools: {} } });
+
+server.setRequestHandler("tools/list", async () => ({
+  tools: [{ name: "get_weather", description: "查天气",
+    inputSchema: { type: "object", properties: { city: { type: "string" } }, required: ["city"] }
+  }]
+}));
+
+server.setRequestHandler("tools/call", async (req) => {
+  const { name, arguments: args } = req.params;
+  if (name === "get_weather") {
+    return { content: [{ type: "text", text: `${args.city}：22°C，晴` }] };
+  }
+  throw new Error(`Unknown: ${name}`);
+});
+
+const transport = new StdioServerTransport();
+await server.connect(transport);</pre></div>
+
+  <h2>3.2 Workflow —— 多个 AI 同时为你工作</h2>
+  <table class="pixel-table">
+    <thead><tr><th>模式</th><th>大白话解释</th><th>适合场景</th></tr></thead>
+    <tbody>
+      <tr><td><strong>审查型</strong></td><td>3 个 AI 同时审查，投票决定是不是真 Bug</td><td>代码上线前</td></tr>
+      <tr><td><strong>设计型</strong></td><td>3 个 AI 各出方案，评委打分选最好</td><td>技术选型</td></tr>
+      <tr><td><strong>研究型</strong></td><td>多个 AI 搜索不同网站，汇总成报告</td><td>竞品调研</td></tr>
+    </tbody>
+  </table>
+
+  <h2>3.3 模型选择</h2>
+  <table class="pixel-table">
+    <thead><tr><th>模型</th><th>一句话定位</th><th>什么时候用</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Opus 4.8</strong></td><td>最强大脑</td><td>复杂设计、重要审查</td></tr>
+      <tr><td><strong>Sonnet 4.6</strong></td><td>日常干活</td><td>大部分场景</td></tr>
+      <tr><td><strong>Haiku 4.5</strong></td><td>便宜快跑</td><td>简单重复任务</td></tr>
+      <tr><td><strong>Fable 5</strong></td><td>新星</td><td>质量速度兼顾</td></tr>
+    </tbody>
+  </table>
+
+  <h2>3.4 高级实践任务</h2>
+  <div class="task-card reveal"><div class="task-num">任务一</div><div class="task-content"><strong>给 Claude 接上数据库</strong><p>写一个 MCP Server，让 Claude Code 直接查询你项目的数据。</p></div><div class="task-time">⏱ 1 天</div></div>
+  <div class="task-card reveal"><div class="task-num">任务二</div><div class="task-content"><strong>搭建团队共享配置</strong><p>把 CLAUDE.md + settings + Skills + Hooks 配好共享给团队。</p></div><div class="task-time">⏱ 1 天</div></div>
+  <div class="task-card reveal"><div class="task-num">任务三</div><div class="task-content"><strong>写一个审查 Workflow</strong><p>多 AI 同时从安全、性能、可读性三维度审查代码。</p></div><div class="task-time">⏱ 1 天</div></div>
+  <div class="task-card reveal"><div class="task-num">任务四</div><div class="task-content"><strong>安全合规方案</strong><p>设计 Claude Code 安全规范：权限、审计、数据保护。</p></div><div class="task-time">⏱ 2 天</div></div>
+</section>
+
+<div class="section-divider">◆ 高级篇完成 ◆</div>
+
+<!-- ============================================================ -->
+<!-- NEW: Effort Levels + 多Agent协作 + MCP生产部署 -->
+<!-- ============================================================ -->
+<section id="effort-levels">
+  <h1>▌Effort Levels 完全指南 —— 5 个级别，用对效率翻倍</h1>
+  <div class="pixel-card reveal">
+    <p>大多数人只知道 4 个级别，实际有 <strong>5 个</strong>。用对了省钱省 Token，用错了不仅浪费还<strong>可能表现更差</strong>。</p>
+  </div>
+
+  <table class="pixel-table">
+    <thead><tr><th>级别</th><th>推理深度</th><th>适用场景</th><th>Token 消耗</th></tr></thead>
+    <tbody>
+      <tr><td><code>low</code></td><td>最浅</td><td>文件重命名、简单搜索、格式化</td><td>★☆☆☆☆</td></tr>
+      <tr><td><code>medium</code></td><td>适中</td><td>日常编码、小重构、单文件编辑</td><td>★★☆☆☆</td></tr>
+      <tr><td><code>high</code></td><td>深度</td><td>多文件重构、复杂调试、Sonnet/Opus 4.6 推荐默认</td><td>★★★☆☆</td></tr>
+      <tr><td><code>xhigh</code></td><td>极深</td><td>长时间自主 Agent 会话、Opus 4.7 推荐默认</td><td>★★★★☆</td></tr>
+      <tr><td><code>max</code></td><td>极限</td><td><strong>仅限</strong>架构设计、微妙Bug、安全审查</td><td>★★★★★</td></tr>
+    </tbody>
+  </table>
+
+  <div class="highlight-box reveal">
+    <p><strong>⚠️ 关键陷阱：</strong>Anthropic 官方警告——Opus 4.7 的 <code>max</code> 级别在日常任务上"显示收益递减，且更容易过度思考"。另外，在 settings.json 里设置 <code>"effortLevel": "max"</code> 会被<strong>静默降级</strong>——必须用环境变量 <code>CLAUDE_CODE_EFFORT_LEVEL=max</code> 才能真正启用 max。</p>
+  </div>
+
+  <h2>💎 Opus 做计划 + Sonnet 做执行</h2>
+  <div class="pixel-card reveal">
+    <p>这是 2026 年最被推崇的高级模式：</p>
+    <p>🔵 <strong>Opus（xHigh 或 Max）</strong> → 产出一份<strong>零歧义的精简计划</strong></p>
+    <p>🟠 <strong>Sonnet（medium 或 high）</strong> → 按计划执行，不偏移不发挥</p>
+    <p>结果：<strong>拿 Opus 级别的规划质量，花 Sonnet 级别的执行成本</strong>。Sonnet 遇到清晰计划时几乎不会漂移。</p>
+  </div>
+
+  <div class="section-divider">◆ Effort Levels 完成 —— 下面是多 Agent 协作 ◆</div>
+
+  <h1>▌多 Agent 协作 —— 同时指挥多个 AI</h1>
+  <div class="pixel-card reveal">
+    <p>当一个子任务<strong>大到需要自己的独立上下文窗口</strong>时，就该生成子 Agent（Subagent）。这防止了一个功能的推理<strong>静默污染</strong>另一个功能的决策。</p>
+  </div>
+
+  <h2>四种协作模式</h2>
+  <table class="pixel-table">
+    <thead><tr><th>模式</th><th>结构</th><th>适合场景</th></tr></thead>
+    <tbody>
+      <tr><td><strong>并行模式</strong></td><td>3 个 Agent 各自独立工作 → 主 Agent 合成结果</td><td>多维代码审查、多源调研</td></tr>
+      <tr><td><strong>流水线模式</strong></td><td>Agent A 输出 → Agent B 输入（使用 blockedBy 依赖）</td><td>设计→实现→测试</td></tr>
+      <tr><td><strong>审查模式</strong></td><td>功能 Agent → 安全检查 Agent + 性能检查 Agent → 修改</td><td>代码上线前把关</td></tr>
+      <tr><td><strong>研究→实现</strong></td><td>一个分析员调研 + 多个执行者按调研结果实施</td><td>大型技术迁移</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Agent Teams（实验性功能）</h2>
+  <div class="code-block"><pre># 启用 Agent Teams
+export CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1</pre></div>
+  <p>主会话作为<strong>团队 Leader</strong>，协调多个专业队友通过共享任务列表协作。最佳配置：<strong>3-5 个 Agent</strong>。更多会增加协调开销。</p>
+
+  <div class="highlight-box reveal">
+    <p><strong>🚨 多 Agent 非协商规则：</strong>所有路径使用<strong>绝对路径</strong>。相对路径是多 Agent 场景下无声失败的第一大来源——一个 fork 解析的 <code>../utils</code> 可能和另一个 fork 解析的完全不同。</p>
+  </div>
+
+  <div class="section-divider">◆ 多 Agent 完成 —— 下面是 MCP 生产部署 ◆</div>
+
+  <h1>▌MCP 生产环境部署 —— 从个人到团队的质变</h1>
+  <div class="pixel-card reveal">
+    <p>当团队超过 12 人时，<strong>MCP Gateway 治理</strong>从可选变成必须。它能提供集中化的权限范围控制、审计追踪、密钥轮换和工具目录管理——这些都是个人 <code>mcp.json</code> 文件无法做到的。</p>
+  </div>
+
+  <h2>四种生产模式</h2>
+
+  <h3>模式一：Dev / Staging / Prod MCP 隔离</h3>
+  <div class="code-block"><pre>{
+  "mcpServers": {
+    "fagi-gateway": {
+      "url": "${FAGI_GATEWAY_URL}",
+      "headers": { "X-FI-Project": "${FAGI_PROJECT}" }
+    }
+  }
+}</pre></div>
+  <p>三套独立联邦，不是一套。Dev 指向测试数据库，Staging 有生产库只读权限，Prod 严格锁定。工程师通过环境变量切换。</p>
+
+  <h3>模式二：按团队分配 MCP 集合</h3>
+  <div class="pixel-card reveal">
+    <p>前端团队看到：<code>filesystem + github + figma + vercel</code></p>
+    <p>后端团队看到：<code>filesystem + github + postgres + redis + terraform</code></p>
+    <p>前端团队<strong>永远看不到</strong> terraform 或数据库服务器。仅工具发现（tool discovery）每天就能节省约 <strong>20,000 输入 Token</strong>。</p>
+  </div>
+
+  <h3>模式三：MCP 密钥自动轮换</h3>
+  <div class="code-block"><pre># ❌ 硬编码密钥
+client_secret: "sk-abc123..."
+
+# ✅ 引用密钥管理器
+client_secret_ref: POSTGRES_MCP_CLIENT_SECRET
+# 从 Vault / AWS Secrets Manager / GCP Secret Manager 实时解析</pre></div>
+
+  <h3>模式四：MCP 审计管线</h3>
+  <p><strong>热路径：</strong>每个被拦截的操作 → 实时流式传输到 SIEM（Splunk/Datadog）</p>
+  <p><strong>冷路径：</strong>所有操作记录 → 导出到对象存储为 Parquet 格式 → 合规审查</p>
+
+  <h2>Tool Search —— 节省 85% Token</h2>
+  <div class="highlight-box reveal">
+    <p>Anthropic 2026 年推出的 Tool Search 功能：按需发现工具，而不是一次性加载所有定义。一个典型的 5 服务器 58 工具配置，<strong>对话开始前就烧掉 55,000+ Token</strong>。Tool Search 让 Claude 只看到当前任务相关的工具——内部测试显示 Opus 4 在大型工具库上的准确率从 <strong>49% 提升到 74%</strong>。</p>
+  </div>
+
+  <h2>United Agents 模式 —— 依赖链追踪</h2>
+  <div class="pixel-card reveal">
+    <p><code>united-agents-mcp</code> 解决了一个常见痛点：Claude 改了一个文件就说"完成"，但修复实际需要跨依赖链改多个文件。</p>
+    <p>🔍 <code>trace_dependencies</code> —— 在开始工作前映射所有关联文件</p>
+    <p>✅ <code>verify_completeness</code> —— 对比 git diff 与依赖图，遗漏则阻止完成</p>
+    <p><strong>把 4 轮往返的 Bug 修复变成 1 轮完成。</strong></p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<!-- APPENDIX -->
+<!-- ============================================================ -->
+<section id="appendix">
+  <h1>▌附录</h1>
+
+  <h2>A. 命令速查表</h2>
+  <table class="pixel-table">
+    <thead><tr><th>命令</th><th>人话解释</th></tr></thead>
+    <tbody>
+      <tr><td><code>/help</code></td><td>救命，我不知道怎么用</td></tr>
+      <tr><td><code>/clear</code></td><td>清空聊天重新开始</td></tr>
+      <tr><td><code>/compact</code></td><td>压缩聊天省点钱</td></tr>
+      <tr><td><code>/init</code></td><td>让 Claude 认识这个项目</td></tr>
+      <tr><td><code>/plan</code></td><td>先出方案不写代码</td></tr>
+      <tr><td><code>/review</code></td><td>检查代码有问题没</td></tr>
+      <tr><td><code>/code-review</code></td><td>详细审查代码改动</td></tr>
+      <tr><td><code>/security-review</code></td><td>检查有没有安全漏洞</td></tr>
+      <tr><td><code>/simplify</code></td><td>把啰嗦的代码变简洁</td></tr>
+      <tr><td><code>/deep-research</code></td><td>深度调研报告</td></tr>
+      <tr><td><code>claude mcp add</code></td><td>给 Claude 装新插件</td></tr>
+    </tbody>
+  </table>
+
+  <h2>B. 📺 推荐视频教程（B站 / 抖音 / 头条）</h2>
+  <div class="video-card"><div class="video-badge">🔥 600W+</div><div style="flex:1"><strong>Claude Code 之父 13 条使用技巧</strong><br><span style="font-size:var(--fs-small);color:var(--clr-text-dim)">头条搜索 · 官方出品 · 必看</span></div><a href="https://www.toutiao.com/video/7593533973947482158/" target="_blank" rel="noopener" style="font-family:var(--font-pixel);font-size:9px">🔗</a></div>
+  <div class="video-card"><div class="video-badge">📺 B站</div><div style="flex:1"><strong>【吴恩达】2026公认最好的Claude Code教程</strong><br><span style="font-size:var(--fs-small);color:var(--clr-text-dim)">47万+播放 · 探索-测试-重构-调试 · 10集带课件</span></div><a href="https://www.snm0516.aisee.tv/video/BV1RSFUzVEAG/" target="_blank" rel="noopener" style="font-family:var(--font-pixel);font-size:9px">🔗</a></div>
+  <div class="video-card"><div class="video-badge">📺 B站</div><div style="flex:1"><strong>【胎教级】华为大佬亲授 Claude Code 全栈</strong><br><span style="font-size:var(--fs-small);color:var(--clr-text-dim)">零基础 → 精通 · 三种模式 · 企业级案例 · BV1g2Lt6zEN8</span></div><a href="https://www.snm0516.aisee.tv/video/BV1g2Lt6zEN8/" target="_blank" rel="noopener" style="font-family:var(--font-pixel);font-size:9px">🔗</a></div>
+  <div class="video-card"><div class="video-badge">📺 B站</div><div style="flex:1"><strong>【22分钟速通】Claude Code 保姆级完整教程</strong><br><span style="font-size:var(--fs-small);color:var(--clr-text-dim)">从入门到进阶 · 附文档+安装包 · BV1va7P6UEHi</span></div><a href="https://www.bilibili.com/video/BV1va7P6UEHi/" target="_blank" rel="noopener" style="font-family:var(--font-pixel);font-size:9px">🔗</a></div>
+  <div class="video-card"><div class="video-badge">📺 B站</div><div style="flex:1"><strong>【零基础入门】非工程师也能打造AI助理</strong><br><span style="font-size:var(--fs-small);color:var(--clr-text-dim)">终端机+MCP+Gmail串接 · 柚智夫妻 X 雷蒙三十</span></div><a href="https://www.bilibili.com/video/BV1vb7P6DE1T/" target="_blank" rel="noopener" style="font-family:var(--font-pixel);font-size:9px">🔗</a></div>
+  <div class="video-card"><div class="video-badge">🎬 抖音</div><div style="flex:1"><strong>「寒武纪AI」Claude Code 超级技能包</strong><br><span style="font-size:var(--fs-small);color:var(--clr-text-dim)">15 个 Skills 实战 · 抖音搜「寒武纪AI」</span></div><a href="https://github.com/hanzhcn/laohan-skills" target="_blank" rel="noopener" style="font-family:var(--font-pixel);font-size:9px">🔗</a></div>
+  <div class="video-card"><div class="video-badge">📺 B站</div><div style="flex:1"><strong>【国内环境】Claude Code 从安装到实战</strong><br><span style="font-size:var(--fs-small);color:var(--clr-text-dim)">国内环境适配 · Skill组件 · 自动化测试 · BV1uhVz6aEvf</span></div><a href="https://www.snm0516.aisee.tv/video/BV1uhVz6aEvf/" target="_blank" rel="noopener" style="font-family:var(--font-pixel);font-size:9px">🔗</a></div>
+
+  <h2>C. 在线课程资源（全球精选）</h2>
+  <table class="pixel-table">
+    <thead><tr><th>课程</th><th>平台</th><th>适合谁</th><th>时长</th><th>价格</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Claude Code in Action</strong></td><td>Anthropic Academy</td><td>所有人（官方出品）</td><td>~2h</td><td>免费 🆓</td></tr>
+      <tr><td><strong>Claude Code 101</strong></td><td>DataCamp</td><td>零基础入门</td><td>~3h</td><td>免费 🆓</td></tr>
+      <tr><td><strong>CC for Everyone</strong></td><td>ccforeveryone.com</td><td>非技术人员</td><td>~4-5h</td><td>需 Claude Pro</td></tr>
+      <tr><td><strong>Vibe Coding with Claude Code</strong></td><td>Scrimba / Coursera</td><td>进阶（Hooks/MCP/Agent）</td><td>~1h</td><td>$24.50/mo</td></tr>
+      <tr><td><strong>Advanced Claude Code</strong></td><td>Pluralsight</td><td>高级（MCP/Worktree/多Agent）</td><td>1.5h</td><td>订阅制</td></tr>
+      <tr><td><strong>Agentic Coding with Claude Code</strong></td><td>O'Reilly（书籍）</td><td>工程师/架构师</td><td>376页</td><td>~$40</td></tr>
+      <tr><td><strong>Claude Code Crash Course</strong></td><td>Udemy</td><td>动手实践</td><td>不定</td><td>促销 ~$15</td></tr>
+      <tr><td><strong>cc-self-train</strong></td><td>GitHub</td><td>项目驱动学习</td><td>10模块</td><td>免费 🆓</td></tr>
+    </tbody>
+  </table>
+
+  <h2>D. 官方资源</h2>
+  <div class="feature-grid">
+    <div class="feature-item"><strong>▣ 官方文档</strong><span><a href="https://docs.anthropic.com/en/docs/claude-code/overview" target="_blank" rel="noopener">docs.anthropic.com/claude-code</a></span></div>
+    <div class="feature-item"><strong>▣ MCP 协议官网</strong><span><a href="https://modelcontextprotocol.io" target="_blank" rel="noopener">modelcontextprotocol.io</a></span></div>
+    <div class="feature-item"><strong>▣ GitHub 仓库</strong><span><a href="https://github.com/anthropics/claude-code" target="_blank" rel="noopener">github.com/anthropics/claude-code</a></span></div>
+    <div class="feature-item"><strong>▣ 社区论坛</strong><span><a href="https://community.anthropic.com" target="_blank" rel="noopener">community.anthropic.com</a></span></div>
+  </div>
+
+  <h2>D2. 🌐 GitHub 社区精华资源</h2>
+  <table class="pixel-table">
+    <thead><tr><th>仓库</th><th>Stars</th><th>亮点</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Claude Code Ultimate Guide</strong><br><span style="font-size:var(--fs-small)">FlorianBruniaux</span></td><td>5,900+ ⭐</td><td>16 份专题指南 · 271 题测验 · 48 张架构图 · 181 个模板 · 7 模块学习路径</td></tr>
+      <tr><td><strong>Everything You Need to Know</strong><br><span style="font-size:var(--fs-small)">wesammustafa</span></td><td>2,100+ ⭐</td><td>15 分钟速通路径 · BMAD 方法论 · Agent Teams · Effort Levels 完整指南</td></tr>
+      <tr><td><strong>Claude Code 101 (O'Reilly)</strong><br><span style="font-size:var(--fs-small)">timothywarner-org</span></td><td>学习材料</td><td>Large-Context Reasoning · 官方 O'Reilly 配套代码</td></tr>
+      <tr><td><strong>AI Code Tutorials (双语)</strong><br><span style="font-size:var(--fs-small)">0xfnzero</span></td><td>中英双语</td><td>Claude Code + OpenAI Codex · CLI · Codex Workflows · MCP · Agent</td></tr>
+      <tr><td><strong>Claude-Rudder 插件</strong><br><span style="font-size:var(--fs-small)">danielrosehill</span></td><td>Meta 工具</td><td>上下文分析 · CLAUDE.md 分块 · MCP 命令生成 · 反馈归档</td></tr>
+    </tbody>
+  </table>
+
+  <h2>E. 八周学习路线图</h2>
+  <div class="roadmap">
+    <div class="roadmap-week beginner"><span class="wl">第 1 周</span><span class="wp">安装配置<br>第一句话<br>生成网页</span></div>
+    <div class="roadmap-week beginner"><span class="wl">第 2 周</span><span class="wp">Prompt 技巧<br>CLAUDE.md<br>多文件操作</span></div>
+    <div class="roadmap-week intermediate"><span class="wl">第 3 周</span><span class="wp">Hooks<br>Plan Mode<br>先审再做</span></div>
+    <div class="roadmap-week intermediate"><span class="wl">第 4 周</span><span class="wp">Skills<br>代码审查<br>Worktree</span></div>
+    <div class="roadmap-week advanced"><span class="wl">第 5 周</span><span class="wp">MCP 入门<br>连接工具<br>数据库操作</span></div>
+    <div class="roadmap-week advanced"><span class="wl">第 6 周</span><span class="wp">MCP Server<br>开发实战<br>Agent SDK</span></div>
+    <div class="roadmap-week advanced"><span class="wl">第 7 周</span><span class="wp">Workflow<br>多 Agent<br>并行协作</span></div>
+    <div class="roadmap-week advanced"><span class="wl">第 8 周</span><span class="wp">团队配置<br>CI/CD<br>安全合规</span></div>
+  </div>
+
+  <h2>F. FAQ（持续更新）</h2>
+  <div class="faq-item"><div class="faq-q">Q: 完全不会编程真的能用吗？</div><div class="faq-a"><strong>能！</strong>PCMag 记者零基础，3 天建了房产网站。关键不是你懂不懂代码，而是你能<strong>清楚描述想要什么</strong>。DataCamp 的 Claude Code 101 课程也明确标注"无需任何 AI 经验"。</div></div>
+  <div class="faq-item"><div class="faq-q">Q: 和 ChatGPT / Cursor / Copilot 有什么区别？</div><div class="faq-a">ChatGPT 告诉你"可以这样做"，Cursor/Copilot 帮你补全代码行。Claude Code <strong>直接帮你"做好了"</strong>——在你的电脑上创建文件、执行命令、管理整个项目。它是<strong>Agent</strong>，不只是补全工具。</div></div>
+  <div class="faq-item"><div class="faq-q">Q: 要花多少钱？</div><div class="faq-a">Claude Code CLI 免费开源。费用来自 API 调用：入门用 Haiku 极便宜（几分钱一次），日常用 Sonnet 适中，重度用 Opus 较贵。可设消费上限和 Effort Level 控制成本。</div></div>
+  <div class="faq-item"><div class="faq-q">Q: 中国大陆能用吗？</div><div class="faq-a">需科学上网访问 API。国内安装建议用 npmmirror 镜像加速 npm。B站/抖音有大量国内保姆级教程，搜"Claude Code 国内安装"即可。Anthropic 也在逐步扩展亚太区覆盖。</div></div>
+  <div class="faq-item"><div class="faq-q">Q: Claude Code 和 Claude.ai 网页版有什么不同？</div><div class="faq-a"><strong>本质不同。</strong>Claude.ai 是聊天界面，Claude Code 是<strong>终端里的编程 Agent</strong>——它能直接读你的项目文件、执行命令、创建/修改代码、管理 Git。前者是"对话"，后者是"干活"。</div></div>
+  <div class="faq-item"><div class="faq-q">Q: 怎么控制花费？Token 烧太快怎么办？</div><div class="faq-a">① 设置消费上限（/cost 查看）；② 简单任务用 Haiku 或低 Effort Level；③ 勤用 /compact 压缩上下文；④ 用 /btw 问小问题避免污染主会话；⑤ 启用 Tool Search 减少 MCP Token 开销（节省 ~85%）。</div></div>
+  <div class="faq-item"><div class="faq-q">Q: Skills 和 MCP 有什么区别？选哪个？</div><div class="faq-a"><strong>Skills</strong>：教 Claude <strong>怎么做</strong>一件事（30-50 Token/个，轻量）。<strong>MCP</strong>：让 Claude <strong>连接外部工具</strong>（1K-50K+ Token，重量级）。建议：2-3 个 MCP + 若干自定义 Skills。装太多 MCP 会烧 Token 且降低性能。</div></div>
+  <div class="faq-item"><div class="faq-q">Q: Effort Level 应该选哪个？</div><div class="faq-a">日常用 <strong>high</strong>（Sonnet/Opus 4.6 推荐默认），长时自主任务用 <strong>xhigh</strong>（Opus 4.7 默认）。<strong>max 慎用</strong>——Opus 4.7 在 max 级别"显示收益递减且易过度思考"，仅用于架构设计/安全审查。注意：settings.json 中设置 max 会被静默降级，需用环境变量。</div></div>
+</section>
+
+</main>
+
+<button id="back-to-top" aria-label="Back to top">▲</button>
+
+<footer>
+  <p>&copy; 2026 Claude Code 系统学习大纲 | Version 4.0 — 滚动特效版</p>
+  <p style="margin-top:var(--sp-xs)">Card Stack + Parallax + Scroll Reveal &nbsp;|&nbsp; 像素风科技主题 &nbsp;|&nbsp; 兼容现代浏览器</p>
+</footer>
+
+<!-- ============================================================ -->
+<!-- SCRIPTS -->
+<!-- ============================================================ -->
+<script>
+/* ================================================================
+   CORE ENGINE — Scroll Animations + Card Stack + Parallax + Reveal
+   ================================================================ */
+
+const mqReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+let reducedMotion = mqReduced.matches;
+if (reducedMotion) document.body.classList.add('reduced-motion');
+mqReduced.addEventListener('change', (e) => {
+  reducedMotion = e.matches;
+  document.body.classList.toggle('reduced-motion', e.matches);
+});
+
+/* ---- SCROLL SPY ---- */
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('#sticky-nav a');
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id)); });
+}, { rootMargin: '-20% 0px -70% 0px' });
+sections.forEach(s => obs.observe(s));
+
+/* ---- PROGRESS BAR ---- */
+const pb = document.getElementById('progress-bar');
+const scrollPct = document.getElementById('scroll-pct');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const pct = h.scrollHeight > h.clientHeight ? (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100 : 0;
+  pb.style.width = pct + '%';
+  if (scrollPct) scrollPct.textContent = 'SCROLL: ' + Math.round(pct) + '%';
+});
+
+/* ---- SMOOTH SCROLL ---- */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', function(e) {
+    e.preventDefault();
+    const t = document.querySelector(this.getAttribute('href'));
+    if (!t) return;
+    window.scrollTo({ top: t.getBoundingClientRect().top + window.pageYOffset - document.getElementById('sticky-nav').offsetHeight - 16, behavior: 'smooth' });
+  });
+});
+
+/* ---- BACK TO TOP ---- */
+const btt = document.getElementById('back-to-top');
+window.addEventListener('scroll', () => btt.classList.toggle('visible', window.scrollY > 600));
+btt.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+/* ---- FAQ TOGGLE ---- */
+document.querySelectorAll('.faq-q').forEach(q => {
+  q.addEventListener('click', () => { const a = q.nextElementSibling; a.style.display = a.style.display === 'none' ? 'block' : 'none'; });
+});
+
+/* ============================================================
+   PARALLAX DECORATION + ROBOTS
+   ============================================================ */
+const parallaxDecors = document.querySelectorAll('.parallax-decor');
+const pixelBots = document.querySelectorAll('.pixel-bot');
+function updateParallax() {
+  if (reducedMotion) return;
+  const scrollY = window.scrollY;
+  parallaxDecors.forEach((el, i) => {
+    const speed = 0.03 + i * 0.02;
+    el.style.transform = `translateY(${scrollY * speed}px)`;
+  });
+  pixelBots.forEach((el, i) => {
+    const speed = 0.015 + i * 0.01;
+    const xDrift = Math.sin(scrollY * 0.001 + i) * 8;
+    el.style.transform = `translateY(${scrollY * speed}px) translateX(${xDrift}px)`;
+  });
+}
+
+/* ============================================================
+   SCROLL REVEAL (IntersectionObserver)
+   ============================================================ */
+const revealEls = document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale');
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      // once revealed, stop observing
+      revealObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+revealEls.forEach(el => revealObserver.observe(el));
+
+/* ============================================================
+   CARD STACK — Pure JavaScript Control
+   Only ONE card is fully visible at a time
+   ============================================================ */
+(function() {
+  if (reducedMotion) return;
+  const stackContainer = document.querySelector('.card-stack-container');
+  const stackItems = document.querySelectorAll('.card-stack-item');
+  if (!stackContainer || !stackItems.length) return;
+
+  const TOTAL = stackItems.length;
+  const NAV_H = 56 + 16; // nav height + offset
+
+  function updateCardStack() {
+    const containerTop = stackContainer.getBoundingClientRect().top;
+    // Scroll progress within the container: 0 = just entered, 1 = fully scrolled
+    const containerH = stackContainer.offsetHeight - window.innerHeight;
+    const rawProgress = -(containerTop - NAV_H) / containerH;
+    const progress = Math.max(0, Math.min(1, rawProgress));
+
+    // Which card should be active? Spread across the full scroll range
+    const activeIndex = Math.min(TOTAL - 1, Math.floor(progress * TOTAL));
+
+    stackItems.forEach((item, i) => {
+      // Remove all state classes
+      item.classList.remove('active', 'exited', 'pending');
+
+      if (i < activeIndex) {
+        // Card already passed: shrunk and pushed up
+        item.classList.add('exited');
+      } else if (i === activeIndex) {
+        // Current active card: full size, on top
+        item.classList.add('active');
+      } else {
+        // Future card: hidden below
+        item.classList.add('pending');
+      }
+    });
+  }
+
+  // Set initial state: first card active, rest pending
+  stackItems.forEach((item, i) => {
+    item.classList.remove('active', 'exited', 'pending');
+    if (i === 0) item.classList.add('active');
+    else item.classList.add('pending');
+  });
+
+  window.addEventListener('scroll', updateCardStack, { passive: true });
+  updateCardStack();
+})();
+
+/* ============================================================
+   SHOWCASE VISUAL — subtle parallax on scroll
+   ============================================================ */
+const showcaseVisuals = document.querySelectorAll('.showcase-visual');
+function updateShowcaseVisuals() {
+  if (reducedMotion) return;
+  showcaseVisuals.forEach((el, i) => {
+    const rect = el.getBoundingClientRect();
+    const center = rect.top + rect.height / 2;
+    const viewCenter = window.innerHeight / 2;
+    const offset = (center - viewCenter) / window.innerHeight;
+    const visual = el.querySelector('.showcase-visual-inner');
+    const number = el.querySelector('.showcase-number');
+    if (visual) visual.style.transform = `translateY(${offset * 30}px) rotate(${offset * 5}deg)`;
+    if (number) number.style.transform = `translateX(${offset * -40}px)`;
+  });
+}
+
+/* ============================================================
+   HERO FLOATING BLOCKS
+   ============================================================ */
+(function() {
+  const container = document.getElementById('float-blocks');
+  if (!container || reducedMotion) return;
+  for (let i = 0; i < 12; i++) {
+    const block = document.createElement('div');
+    block.className = 'hero-float-block';
+    const size = 20 + Math.random() * 60;
+    block.style.cssText = `
+      width: ${size}px; height: ${size}px;
+      left: ${Math.random() * 100}%;
+      animation-duration: ${8 + Math.random() * 20}s;
+      animation-delay: ${Math.random() * 10}s;
+    `;
+    container.appendChild(block);
+  }
+})();
+
+/* ============================================================
+   HERO PARTICLES (Canvas)
+   ============================================================ */
+(function() {
+  const c = document.getElementById('particles');
+  if (!c || reducedMotion) return;
+  const ctx = c.getContext('2d');
+  let p = [], id;
+  function rs() { c.width = c.parentElement.offsetWidth; c.height = c.parentElement.offsetHeight; }
+  rs(); window.addEventListener('resize', rs);
+  for (let i = 0; i < 40; i++) p.push({ x: Math.random() * c.width, y: Math.random() * c.height, vx: (Math.random() - .5) * .5, vy: (Math.random() - .5) * .5, s: Math.random() < .7 ? 2 : 4 });
+  function dr() {
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.fillStyle = 'rgba(26,26,138,.12)';
+    p.forEach(pt => { ctx.fillRect(pt.x, pt.y, pt.s, pt.s); pt.x += pt.vx; pt.y += pt.vy; if (pt.x < 0 || pt.x > c.width) pt.vx *= -1; if (pt.y < 0 || pt.y > c.height) pt.vy *= -1; });
+    ctx.strokeStyle = 'rgba(192,48,96,.05)';
+    for (let i = 0; i < p.length; i++) for (let j = i + 1; j < p.length; j++) { const dx = p[i].x - p[j].x, dy = p[i].y - p[j].y; if (Math.abs(dx) < 80 && Math.abs(dy) < 80) { ctx.beginPath(); ctx.moveTo(p[i].x, p[i].y); ctx.lineTo(p[j].x, p[j].y); ctx.stroke(); } }
+    id = requestAnimationFrame(dr);
+  }
+  dr();
+  mqReduced.addEventListener('change', (e) => { if (e.matches) { cancelAnimationFrame(id); ctx.clearRect(0, 0, c.width, c.height); } else dr(); });
+})();
+
+/* ============================================================
+   MASTER SCROLL HANDLER
+   ============================================================ */
+function onScroll() {
+  updateParallax();
+  updateShowcaseVisuals();
+}
+
+// Use rAF for performance
+let ticking = false;
+window.addEventListener('scroll', () => {
+  if (!ticking) {
+    requestAnimationFrame(() => { onScroll(); ticking = false; });
+    ticking = true;
+  }
+}, { passive: true });
+
+// Initial calls
+updateParallax();
+updateShowcaseVisuals();
+
+console.log('%c▌ CLAUDE CODE 学习大纲 v4.0 %c滚动特效版',
+  'font-family:monospace;color:#00ff88;font-size:16px;', 'color:#ff00ff;');
+console.log('%c▌ Card Stack + Parallax + Scroll Reveal %c| %cF12 查看源码',
+  'color:#ffff00;', '', 'color:#608060;');
+console.log('%c▌ Card Stack: %cPure JS Control — 1 active at a time',
+  'color:#00ffff;', 'color:#c0ffc0;');
+</script>
+</body>
+</html>
